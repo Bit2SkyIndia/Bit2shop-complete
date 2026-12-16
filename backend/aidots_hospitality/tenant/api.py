@@ -101,6 +101,61 @@ def get_provisioning_status(token):
     return data
 
 
+def _digits(v):
+    return "".join(ch for ch in str(v or "") if ch.isdigit())
+
+
+@frappe.whitelist(allow_guest=True)
+def resolve_shop(identifier=None):
+    """Find a shop's server URL from the owner's phone, email or a shop code, so
+    the app can sign in WITHOUT the owner typing a server link. Returns only the
+    public URL, shop name and login username — never a password. Rate-limited."""
+    ident = (identifier or "").strip()
+    if not ident:
+        frappe.throw("Enter your phone number, email or shop code.")
+
+    ip = getattr(getattr(frappe.local, "request", None), "remote_addr", "") or "x"
+    cache = frappe.cache()
+    rkey = "resolve_shop:" + ip
+    tries = frappe.utils.cint(cache.get_value(rkey) or 0)
+    if tries >= 30:
+        frappe.throw("Too many attempts. Please wait a minute and try again.")
+    cache.set_value(rkey, tries + 1, expires_in_sec=60)
+
+    want = ident.lower()
+    want_digits = _digits(ident)
+    want_code = _slug(ident)
+    d = _status_dir()
+    for fn in sorted(os.listdir(d)):
+        if not fn.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(d, fn)) as f:
+                s = json.load(f)
+        except Exception:
+            continue
+        if s.get("status") != "ready":
+            continue
+        email = (s.get("admin_user") or "").strip().lower()
+        phone = _digits(s.get("phone"))
+        site = (s.get("site") or "").strip().lower()
+        code = _slug(s.get("shop_name") or "")
+        matched = (
+            (want and want == email)
+            or (phone and len(want_digits) >= 10 and want_digits[-10:] == phone[-10:])
+            or (want and want == site)
+            or (want_code and want_code == code)
+        )
+        if matched:
+            return {
+                "url": s.get("url") or ("https://" + (s.get("site") or "")),
+                "shop_name": s.get("shop_name") or "",
+                "login": email,
+            }
+    frappe.throw(
+        "No shop found for that phone, email or code. Please check it, or contact support.")
+
+
 @frappe.whitelist(allow_guest=True)
 def get_business_types(mode=None):
     """List of business types for the app's registration dropdown. When

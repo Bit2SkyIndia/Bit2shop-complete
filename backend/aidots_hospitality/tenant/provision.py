@@ -174,7 +174,7 @@ def provision_site(token, site, shop_name, business_name, phone, address,
         write_status(token, status="ready",
                      message="Your shop is ready",
                      site=site, url=url,
-                     admin_user=owner_login)
+                     admin_user=owner_login, phone=(phone or "").strip())
 
         # Warm the fresh site so the owner's FIRST open isn't a cold start (the
         # web workers were just restarted above). Runs AFTER 'ready' is written,
