@@ -1,0 +1,121 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:production_name",
+ "creation": "2024-12-22 12:00:00",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "production_name",
+  "restaurant",
+  "column_break_1",
+  "branch",
+  "warehouse",
+  "section_break_items",
+  "item_groups",
+  "printer_info_section",
+  "printer_settings"
+ ],
+ "fields": [
+  {
+   "fieldname": "production_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Production Unit Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "restaurant",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Restaurant",
+   "options": "Restaurant",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "restaurant.branch",
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "section_break_items",
+   "fieldtype": "Section Break",
+   "label": "Item Groups"
+  },
+  {
+   "description": "Item groups handled by this production unit (e.g., Grill handles BBQ items)",
+   "fieldname": "item_groups",
+   "fieldtype": "Table",
+   "label": "Item Groups",
+   "options": "Production Item Groups"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "printer_info_section",
+   "fieldtype": "Section Break",
+   "label": "Printer Configuration"
+  },
+  {
+   "fieldname": "printer_settings",
+   "fieldtype": "Table",
+   "label": "Printers",
+   "options": "Room Printer Settings"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-12-22 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Restaurant Operations",
+ "name": "Production Unit",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

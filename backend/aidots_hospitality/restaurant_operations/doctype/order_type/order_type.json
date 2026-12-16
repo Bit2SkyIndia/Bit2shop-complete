@@ -1,0 +1,188 @@
+{
+ "actions": [],
+ "autoname": "field:order_type_name",
+ "creation": "2024-12-22 12:00:00",
+ "default_view": "List",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "order_type_name",
+  "icon",
+  "column_break_1",
+  "is_default",
+  "enabled",
+  "section_break_config",
+  "requires_table",
+  "requires_customer",
+  "requires_address",
+  "column_break_config",
+  "requires_phone",
+  "auto_generate_kot",
+  "section_break_pricing",
+  "default_price_list",
+  "tax_template",
+  "column_break_pricing",
+  "default_mode_of_payment",
+  "section_break_desc",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "order_type_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Order Type Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "icon",
+   "fieldtype": "Select",
+   "label": "Icon",
+   "options": "\nutensils\nshopping-bag\ntruck\nphone\nglobe\nstore\nbike\ncar"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "label": "Is Default"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "section_break_config",
+   "fieldtype": "Section Break",
+   "label": "Configuration"
+  },
+  {
+   "default": "0",
+   "description": "Require table selection for this order type (e.g., Dine In)",
+   "fieldname": "requires_table",
+   "fieldtype": "Check",
+   "label": "Requires Table"
+  },
+  {
+   "default": "1",
+   "fieldname": "requires_customer",
+   "fieldtype": "Check",
+   "label": "Requires Customer"
+  },
+  {
+   "default": "0",
+   "description": "Require delivery address (e.g., Delivery)",
+   "fieldname": "requires_address",
+   "fieldtype": "Check",
+   "label": "Requires Address"
+  },
+  {
+   "fieldname": "column_break_config",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Require phone number (e.g., Phone In, Delivery)",
+   "fieldname": "requires_phone",
+   "fieldtype": "Check",
+   "label": "Requires Phone"
+  },
+  {
+   "default": "1",
+   "fieldname": "auto_generate_kot",
+   "fieldtype": "Check",
+   "label": "Auto Generate KOT"
+  },
+  {
+   "fieldname": "section_break_pricing",
+   "fieldtype": "Section Break",
+   "label": "Pricing & Payment"
+  },
+  {
+   "fieldname": "default_price_list",
+   "fieldtype": "Link",
+   "label": "Default Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "tax_template",
+   "fieldtype": "Link",
+   "label": "Tax Template",
+   "options": "Sales Taxes and Charges Template"
+  },
+  {
+   "fieldname": "column_break_pricing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Default Mode of Payment",
+   "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "section_break_desc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-12-22 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Restaurant Operations",
+ "name": "Order Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Restaurant User",
+   "select": 1
+  }
+ ],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

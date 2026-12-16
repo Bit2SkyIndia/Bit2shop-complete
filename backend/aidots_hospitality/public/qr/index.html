@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#E0531F">
+<title>Order from your table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=16">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ============ 1 · HOME ============ -->
+  <section class="screen active" id="s-home">
+    <div class="home-top">
+      <div class="brandmark">
+        <div class="logo" id="h-logo">M</div>
+        <div><div class="name" id="h-name">Restaurant</div><div class="st" id="h-open">● Open · taking orders</div></div>
+      </div>
+      <div class="tbadge" id="h-table">Table</div>
+    </div>
+    <div class="hero">
+      <h1>Order from<br>your table</h1>
+      <p id="l-tagline">Pay after you eat. Nothing is charged now.</p>
+      <button class="vm" id="btn-view-menu">View menu →</button>
+    </div>
+    <div class="sec-label">Need something?</div>
+    <div class="need-grid">
+      <div class="need" id="need-waiter" data-service="waiter"><div class="ic">🔔</div><div class="l" id="waiter-l">Call waiter</div><div class="d" id="waiter-d">We'll come over</div></div>
+      <div class="need" data-service="bill"><div class="ic">🧾</div><div class="l">Request bill</div><div class="d">We bring it to you</div></div>
+      <div class="need" data-service="water"><div class="ic">💧</div><div class="l">Water</div><div class="d">Ask for a refill</div></div>
+      <div class="need" data-service="wifi"><div class="ic">📶</div><div class="l">Wi-Fi</div><div class="d">Show the password</div></div>
+    </div>
+    <div class="sec-label">Popular right now <a id="pop-seeall">See all</a></div>
+    <div class="pop-scroll" id="pop-scroll">
+      <div class="pop sk-pop"><div class="sk" style="height:66px"></div><div class="sk" style="height:12px;margin:9px 0 6px"></div><div class="sk" style="height:12px;width:60%"></div><div class="sk" style="height:30px;margin-top:9px"></div></div>
+      <div class="pop sk-pop"><div class="sk" style="height:66px"></div><div class="sk" style="height:12px;margin:9px 0 6px"></div><div class="sk" style="height:12px;width:60%"></div><div class="sk" style="height:30px;margin-top:9px"></div></div>
+      <div class="pop sk-pop"><div class="sk" style="height:66px"></div><div class="sk" style="height:12px;margin:9px 0 6px"></div><div class="sk" style="height:12px;width:60%"></div><div class="sk" style="height:30px;margin-top:9px"></div></div>
+    </div>
+    <div class="enjoy">
+      <span class="leaf l">🌿</span>
+      <span class="face">☺</span>
+      <span class="txt">Enjoy Your <b>Meal!</b></span>
+      <span class="leaf r">🌿</span>
+    </div>
+    <div class="home-foot">Powered by EasyPOS</div>
+  </section>
+
+  <!-- ============ 2 · MENU ============ -->
+  <section class="screen" id="s-menu">
+    <div class="topbar">
+      <div class="spread">
+        <div class="row">
+          <button class="iconbtn" id="m-back">←</button>
+          <div><div class="ttl">Menu</div><div class="tiny muted" id="m-sub">Table · Restaurant</div></div>
+        </div>
+        <button class="iconbtn" id="m-cart">🛒<span class="cart-dot hide" id="cart-dot">0</span></button>
+      </div>
+      <div class="search"><span class="ic">🔍</span><input id="search" placeholder="Search the menu" autocomplete="off"></div>
+    </div>
+    <div class="catbar">
+      <div class="tabs" id="tabs"></div>
+      <div class="vegonly"><span class="lbl">Veg only</span><span class="sw" id="veg-sw"></span></div>
+    </div>
+    <div id="menu-list"><div class="menu-grid">
+      <div class="mcard"><div class="sk" style="height:106px;margin-bottom:9px"></div><div class="sk" style="height:13px;margin-bottom:6px"></div><div class="sk" style="height:13px;width:55%;margin-bottom:9px"></div><div class="sk" style="height:34px"></div></div>
+      <div class="mcard"><div class="sk" style="height:106px;margin-bottom:9px"></div><div class="sk" style="height:13px;margin-bottom:6px"></div><div class="sk" style="height:13px;width:55%;margin-bottom:9px"></div><div class="sk" style="height:34px"></div></div>
+      <div class="mcard"><div class="sk" style="height:106px;margin-bottom:9px"></div><div class="sk" style="height:13px;margin-bottom:6px"></div><div class="sk" style="height:13px;width:55%;margin-bottom:9px"></div><div class="sk" style="height:34px"></div></div>
+      <div class="mcard"><div class="sk" style="height:106px;margin-bottom:9px"></div><div class="sk" style="height:13px;margin-bottom:6px"></div><div class="sk" style="height:13px;width:55%;margin-bottom:9px"></div><div class="sk" style="height:34px"></div></div>
+    </div></div>
+  </section>
+
+  <!-- ============ 3 · CART ============ -->
+  <section class="screen" id="s-cart">
+    <div class="topbar">
+      <div class="row"><button class="iconbtn" id="c-back">←</button>
+        <div><div class="ttl">Your order</div><div class="tiny muted" id="c-sub">Table</div></div>
+      </div>
+    </div>
+    <div id="cart-body"></div>
+  </section>
+
+  <!-- ============ 4 · ORDER STATUS ============ -->
+  <section class="screen" id="s-status"></section>
+
+  <!-- floating cart bar -->
+  <div class="cartbar" id="cartbar"><div class="inner" id="cartbar-inner">
+    <div class="l"><b id="cb-count">0 items</b><span id="cb-sub">View your order</span></div>
+    <div class="go">View cart · <b id="cb-total">₹0</b> →</div>
+  </div></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div class="sc" id="sheet-body"></div><div class="ft" id="sheet-foot"></div></div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script src="js/config.js?v=4"></script>
+<script src="js/menu-data.js?v=4"></script>
+<script src="js/api.js?v=5"></script>
+<script src="js/app.js?v=51"></script>
+</body>
+</html>

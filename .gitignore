@@ -1,0 +1,38 @@
+# ---- Secrets / configs (NEVER commit) ----
+**/site_config.json
+**/common_site_config.json
+*.env
+.env*
+**/credentials*
+*.pem
+*.key
+*.jks
+*.keystore
+secrets*
+
+# ---- Database dumps / backups ----
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+**/backup/
+*.bak
+*.bak-*
+*.bak2*
+*.bak3*
+
+# ---- Python ----
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.installed.txt
+
+# ---- Node / web ----
+node_modules/
+dist/
+.DS_Store
+
+# ---- Editor ----
+.vscode/
+.idea/

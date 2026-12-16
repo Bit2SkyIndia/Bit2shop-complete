@@ -1,0 +1,249 @@
+{
+ "actions": [],
+ "creation": "2026-02-09 12:00:00",
+ "default_view": "List",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_basic",
+  "business_name",
+  "template",
+  "app_mode",
+  "column_break_basic",
+  "restaurant",
+  "is_configured",
+  "is_demo_mode",
+  "configured_at",
+  "section_break_layout",
+  "table_count",
+  "room_count",
+  "column_break_layout",
+  "default_order_type",
+  "require_customer",
+  "section_break_modules",
+  "enabled_modules",
+  "section_break_features",
+  "enabled_features",
+  "section_break_data",
+  "order_types",
+  "payment_methods",
+  "column_break_data",
+  "menu_courses",
+  "production_units",
+  "room_names",
+  "section_break_customization",
+  "item_customizations"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_basic",
+   "fieldtype": "Section Break",
+   "label": "Basic Information"
+  },
+  {
+   "fieldname": "business_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Business Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "template",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Template",
+   "description": "Restaurant template identifier (e.g., chineseRestaurant, indianRestaurant, cafe)"
+  },
+  {
+   "fieldname": "app_mode",
+   "fieldtype": "Select",
+   "label": "App Mode",
+   "options": "fullPOS\nqueueOnly",
+   "default": "fullPOS"
+  },
+  {
+   "fieldname": "column_break_basic",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "restaurant",
+   "fieldtype": "Link",
+   "label": "Restaurant",
+   "options": "Restaurant",
+   "description": "Link to Restaurant DocType (optional)"
+  },
+  {
+   "fieldname": "is_configured",
+   "fieldtype": "Check",
+   "label": "Is Configured",
+   "default": "0"
+  },
+  {
+   "fieldname": "is_demo_mode",
+   "fieldtype": "Check",
+   "label": "Is Demo Mode",
+   "default": "0"
+  },
+  {
+   "fieldname": "configured_at",
+   "fieldtype": "Datetime",
+   "label": "Configured At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_layout",
+   "fieldtype": "Section Break",
+   "label": "Layout"
+  },
+  {
+   "fieldname": "table_count",
+   "fieldtype": "Int",
+   "label": "Table Count",
+   "default": "0"
+  },
+  {
+   "fieldname": "room_count",
+   "fieldtype": "Int",
+   "label": "Room Count",
+   "default": "0"
+  },
+  {
+   "fieldname": "column_break_layout",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_order_type",
+   "fieldtype": "Data",
+   "label": "Default Order Type",
+   "default": "Dine In"
+  },
+  {
+   "fieldname": "require_customer",
+   "fieldtype": "Check",
+   "label": "Require Customer",
+   "default": "0"
+  },
+  {
+   "fieldname": "section_break_modules",
+   "fieldtype": "Section Break",
+   "label": "Enabled Modules",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "enabled_modules",
+   "fieldtype": "JSON",
+   "label": "Enabled Modules",
+   "description": "JSON array of enabled module names"
+  },
+  {
+   "fieldname": "section_break_features",
+   "fieldtype": "Section Break",
+   "label": "Feature Flags",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "enabled_features",
+   "fieldtype": "JSON",
+   "label": "Enabled Features",
+   "description": "JSON object with feature flags (tables, kitchen, kot, etc.)"
+  },
+  {
+   "fieldname": "section_break_data",
+   "fieldtype": "Section Break",
+   "label": "Configuration Data",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "order_types",
+   "fieldtype": "JSON",
+   "label": "Order Types",
+   "description": "JSON array of order type strings"
+  },
+  {
+   "fieldname": "payment_methods",
+   "fieldtype": "JSON",
+   "label": "Payment Methods",
+   "description": "JSON array of payment method strings"
+  },
+  {
+   "fieldname": "column_break_data",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "menu_courses",
+   "fieldtype": "JSON",
+   "label": "Menu Courses",
+   "description": "JSON array of menu course names"
+  },
+  {
+   "fieldname": "production_units",
+   "fieldtype": "JSON",
+   "label": "Production Units",
+   "description": "JSON array of kitchen station names"
+  },
+  {
+   "fieldname": "room_names",
+   "fieldtype": "JSON",
+   "label": "Room Names",
+   "description": "JSON array of room/area names"
+  },
+  {
+   "fieldname": "section_break_customization",
+   "fieldtype": "Section Break",
+   "label": "Item Customization",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "item_customizations",
+   "fieldtype": "JSON",
+   "label": "Item Customizations",
+   "description": "JSON array of item customization options"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-02-09 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Restaurant Operations",
+ "name": "POS App Config",
+ "naming_rule": "Expression",
+ "autoname": "format:POSCONFIG-{####}",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Restaurant User",
+   "select": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

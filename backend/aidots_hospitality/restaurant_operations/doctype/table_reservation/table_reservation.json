@@ -1,0 +1,242 @@
+{
+  "actions": [],
+  "autoname": "RES-.YYYY.-.#####",
+  "creation": "2025-01-16 10:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "customer_section",
+    "customer_name",
+    "mobile_number",
+    "email",
+    "column_break_customer",
+    "party_size",
+    "source",
+    "reservation_section",
+    "reservation_date",
+    "reservation_time",
+    "column_break_reservation",
+    "duration_minutes",
+    "end_time",
+    "table_section",
+    "restaurant",
+    "branch",
+    "column_break_table",
+    "assigned_table",
+    "preferred_room",
+    "status_section",
+    "status",
+    "column_break_status",
+    "reminder_sent",
+    "confirmed_at",
+    "notes_section",
+    "notes",
+    "special_requests"
+  ],
+  "fields": [
+    {
+      "fieldname": "customer_section",
+      "fieldtype": "Section Break",
+      "label": "Customer Details"
+    },
+    {
+      "fieldname": "customer_name",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Customer Name",
+      "reqd": 1
+    },
+    {
+      "fieldname": "mobile_number",
+      "fieldtype": "Data",
+      "label": "Mobile Number",
+      "options": "Phone"
+    },
+    {
+      "fieldname": "email",
+      "fieldtype": "Data",
+      "label": "Email",
+      "options": "Email"
+    },
+    {
+      "fieldname": "column_break_customer",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "2",
+      "fieldname": "party_size",
+      "fieldtype": "Int",
+      "in_list_view": 1,
+      "label": "Party Size",
+      "reqd": 1
+    },
+    {
+      "default": "Phone",
+      "fieldname": "source",
+      "fieldtype": "Select",
+      "label": "Booking Source",
+      "options": "Phone\nWalk-in\nOnline\nZomato\nSwiggy\nOther"
+    },
+    {
+      "fieldname": "reservation_section",
+      "fieldtype": "Section Break",
+      "label": "Reservation Details"
+    },
+    {
+      "fieldname": "reservation_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Reservation Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "reservation_time",
+      "fieldtype": "Time",
+      "in_list_view": 1,
+      "label": "Reservation Time",
+      "reqd": 1
+    },
+    {
+      "fieldname": "column_break_reservation",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "60",
+      "description": "Expected duration of the reservation",
+      "fieldname": "duration_minutes",
+      "fieldtype": "Int",
+      "label": "Duration (minutes)"
+    },
+    {
+      "fieldname": "end_time",
+      "fieldtype": "Time",
+      "label": "End Time",
+      "read_only": 1
+    },
+    {
+      "fieldname": "table_section",
+      "fieldtype": "Section Break",
+      "label": "Table Assignment"
+    },
+    {
+      "fieldname": "restaurant",
+      "fieldtype": "Link",
+      "label": "Restaurant",
+      "options": "Restaurant",
+      "reqd": 1
+    },
+    {
+      "fieldname": "branch",
+      "fieldtype": "Link",
+      "label": "Branch",
+      "options": "Branch"
+    },
+    {
+      "fieldname": "column_break_table",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "assigned_table",
+      "fieldtype": "Link",
+      "label": "Assigned Table",
+      "options": "Restaurant Table"
+    },
+    {
+      "fieldname": "preferred_room",
+      "fieldtype": "Link",
+      "label": "Preferred Room",
+      "options": "Restaurant Room"
+    },
+    {
+      "fieldname": "status_section",
+      "fieldtype": "Section Break",
+      "label": "Status"
+    },
+    {
+      "default": "Pending",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Status",
+      "options": "Pending\nConfirmed\nArrived\nSeated\nCompleted\nCancelled\nNo-Show"
+    },
+    {
+      "fieldname": "column_break_status",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "reminder_sent",
+      "fieldtype": "Check",
+      "label": "Reminder Sent"
+    },
+    {
+      "fieldname": "confirmed_at",
+      "fieldtype": "Datetime",
+      "label": "Confirmed At",
+      "read_only": 1
+    },
+    {
+      "fieldname": "notes_section",
+      "fieldtype": "Section Break",
+      "label": "Notes"
+    },
+    {
+      "fieldname": "notes",
+      "fieldtype": "Small Text",
+      "label": "Internal Notes"
+    },
+    {
+      "fieldname": "special_requests",
+      "fieldtype": "Small Text",
+      "label": "Special Requests"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2025-01-16 10:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Restaurant Operations",
+  "name": "Table Reservation",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Restaurant Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Restaurant User",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "read": 1,
+      "role": "Restaurant Cashier",
+      "write": 1
+    }
+  ],
+  "sort_field": "reservation_date",
+  "sort_order": "ASC",
+  "states": [],
+  "title_field": "customer_name",
+  "track_changes": 1
+}

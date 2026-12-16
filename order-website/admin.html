@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Codes — EasyPOS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{ --bg:#FFF9F4; --surface:#FFFFFF; --hair:#EFE6DC; --ink:#241F1B; --ink2:#7C7169;
+    --brand:#8A5524; --brand2:#A9743A; --brandSoft:#F1E4D6; --sage:#2FA86A; --danger:#C7574F; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Poppins','Inter',-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:24px}
+  .wrap{max-width:1100px;margin:0 auto}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .sub{color:var(--ink2);font-size:14px;margin-top:2px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px}
+  .btn{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:none;border-radius:12px;
+    padding:12px 18px;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+  .btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--hair)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+  .card{background:var(--surface);border:1px solid var(--hair);border-radius:18px;padding:18px;text-align:center;
+    box-shadow:0 6px 18px rgba(36,31,27,.06)}
+  .card .rname{font-size:12px;color:var(--ink2);font-weight:600}
+  .card .tname{font-size:20px;font-weight:800;margin:2px 0 12px}
+  .qr{width:168px;height:168px;margin:0 auto;background:#fff;padding:8px;border-radius:12px}
+  .qr canvas,.qr img{width:100%!important;height:100%!important}
+  .card .url{font-size:10px;color:var(--ink2);word-break:break-all;margin-top:10px;line-height:1.3}
+  .toggle{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink2)}
+  .sw{width:38px;height:22px;border-radius:20px;background:var(--hair);position:relative;transition:.2s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .sw.on{background:var(--sage)} .sw.on::after{left:18px}
+  .loading,.err{padding:50px;text-align:center;color:var(--ink2)}
+  .err{color:var(--danger)}
+  .tag{display:inline-block;background:var(--brandSoft);color:var(--brand);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+  .acts{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .mini{font-size:12px;font-weight:600;padding:7px 10px;border-radius:9px;border:1px solid var(--hair);background:#fff;color:var(--ink);cursor:pointer}
+  .mini:hover{background:var(--bg)}
+  .mini.danger{color:var(--danger);border-color:#f0d6d2}
+  .mini.gen{background:var(--brand);color:#fff;border:none;margin-top:10px;padding:10px 14px}
+  .noqr{color:var(--ink2);font-size:13px;margin:30px 0 4px}
+  @media print{ .acts,.mini{display:none!important} }
+  @media print{
+    body{background:#fff;padding:0}
+    .bar,.sub,.toggle{display:none!important}
+    .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+    .grid{grid-template-columns:repeat(3,1fr);gap:10px}
+    h1{font-size:18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Table QR Codes</h1>
+      <div class="sub" id="sub">Loading…</div>
+    </div>
+    <span class="tag" id="rtag"></span>
+  </div>
+  <div class="bar">
+    <button class="btn" onclick="addNew()">＋ Add table QR</button>
+    <button class="btn ghost" onclick="window.print()">🖨️ Print all QR codes</button>
+    <button class="btn ghost" onclick="load()">↻ Refresh</button>
+  </div>
+  <div id="grid" class="grid"><div class="loading">Loading your tables…</div></div>
+</div>
+
+<script>
+  var METHOD = '/api/method/aidots_hospitality.web_ordering';
+  var ORIGIN = location.origin;
+
+  async function api(fn, params, post){
+    var url = METHOD + '.' + fn, opt = { headers:{ 'Accept':'application/json' }, credentials:'same-origin' };
+    if(post){ opt.method='POST'; opt.headers['Content-Type']='application/json';
+      var tok=(document.cookie.match(/csrf_token=([^;]+)/)||[])[1]; if(tok) opt.headers['X-Frappe-CSRF-Token']=decodeURIComponent(tok);
+      opt.body=JSON.stringify(params||{}); }
+    else { var qs=new URLSearchParams(params||{}).toString(); if(qs) url+='?'+qs; }
+    var r = await fetch(url, opt);
+    if(r.status===403) throw new Error('Please log in to EasyPOS (open /app in this browser) first.');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var d = await r.json(); return d.message!==undefined ? d.message : d;
+  }
+
+  async function load(){
+    var grid = document.getElementById('grid');
+    grid.innerHTML = '<div class="loading">Loading your tables…</div>';
+    try{
+      var res = await api('get_table_qrs');
+      document.getElementById('sub').textContent = res.count + ' tables · scan to order';
+      document.getElementById('rtag').textContent = res.restaurant || '';
+      if(!res.tables.length){ grid.innerHTML='<div class="loading">No tables found for this restaurant.</div>'; return; }
+      grid.innerHTML = '';
+      res.tables.forEach(function(t){
+        var hasQr = !!t.token;
+        var link = hasQr ? (ORIGIN + '/order?t=' + t.token) : '';
+        var card = document.createElement('div'); card.className='card';
+        card.innerHTML =
+          '<div class="rname">'+(t.restaurant||'')+'</div>'+
+          '<div class="tname">'+t.table+'</div>'+
+          (hasQr
+            ? '<div class="qr" id="qr-'+cssId(t.table)+'"></div>'+
+              '<div class="url">'+link+'</div>'+
+              '<div class="toggle" data-table="'+t.table+'"><span>Online ordering</span><span class="sw '+(t.enabled?'on':'')+'"></span></div>'+
+              '<div class="acts">'+
+                '<button class="mini" data-act="copy">⧉ Copy</button>'+
+                '<button class="mini" data-act="regen">↻ New QR</button>'+
+                '<button class="mini danger" data-act="del">🗑 Delete</button>'+
+              '</div>'
+            : '<div class="noqr">QR deleted</div>'+
+              '<button class="mini gen" data-act="gen">＋ Generate QR</button>');
+        grid.appendChild(card);
+        if (hasQr) {
+          new QRCode(document.getElementById('qr-'+cssId(t.table)), { text:link, width:160, height:160,
+            colorDark:'#241F1B', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
+          card.querySelector('.toggle').onclick = function(){ toggle(t.table, this); };
+          card.querySelector('[data-act=copy]').onclick = function(){ navigator.clipboard.writeText(link); this.textContent='✓ Copied'; };
+        }
+        var regen = card.querySelector('[data-act=regen]') || card.querySelector('[data-act=gen]');
+        if (regen) regen.onclick = function(){ regenerate(t.table); };
+        var del = card.querySelector('[data-act=del]');
+        if (del) del.onclick = function(){ removeQr(t.table); };
+      });
+    }catch(e){ grid.innerHTML = '<div class="err">'+e.message+'</div>'; }
+  }
+
+  async function toggle(table, el){
+    var sw = el.querySelector('.sw'); var now = sw.classList.contains('on');
+    try{ await api('set_table_web_enabled', { table:table, enabled: now?0:1 }, true); sw.classList.toggle('on'); }
+    catch(e){ alert(e.message); }
+  }
+  async function addNew(){
+    var name = prompt('New table name / number (e.g. T-9):');
+    if(!name || !name.trim()) return;
+    try{ var r = await api('create_table_qr', { table_name:name.trim(), seats:4 }, true); load(); }
+    catch(e){ alert(e.message); }
+  }
+  async function regenerate(table){
+    if(!confirm('Generate a NEW QR for '+table+'?\nThe current QR will stop working.')) return;
+    try{ await api('regenerate_table_token', { table:table }, true); load(); }
+    catch(e){ alert(e.message); }
+  }
+  async function removeQr(table){
+    if(!confirm('Delete the QR for '+table+'?\nIt will stop working and ordering turns off. You can generate a new one later.')) return;
+    try{ await api('delete_table_token', { table:table }, true); load(); }
+    catch(e){ alert(e.message); }
+  }
+  function cssId(s){ return s.replace(/[^a-zA-Z0-9]/g,'_'); }
+  load();
+</script>
+</body>
+</html>

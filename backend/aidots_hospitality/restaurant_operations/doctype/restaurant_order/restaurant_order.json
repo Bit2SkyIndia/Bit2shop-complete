@@ -1,0 +1,339 @@
+{
+ "actions": [],
+ "creation": "2024-12-22 12:00:00",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "table_tab",
+  "order_type",
+  "requires_table",
+  "requires_address",
+  "table_section",
+  "table_list",
+  "restaurant_table",
+  "menu_tab",
+  "item_search",
+  "column_break_menu",
+  "course_filter",
+  "section_break_menu_items",
+  "menu_items",
+  "customer_tab",
+  "customer",
+  "customer_name",
+  "column_break_customer",
+  "no_of_pax",
+  "mobile_number",
+  "section_break_address",
+  "delivery_address",
+  "order_tab",
+  "cart_section",
+  "cart_items",
+  "section_break_cart_table",
+  "items",
+  "section_break_totals",
+  "net_total",
+  "total_taxes",
+  "column_break_totals",
+  "discount_amount",
+  "grand_total",
+  "section_break_details",
+  "current_invoice",
+  "pos_profile",
+  "column_break_details",
+  "waiter",
+  "cashier",
+  "section_break_comments",
+  "comments",
+  "modified_time"
+ ],
+ "fields": [
+  {
+   "fieldname": "table_tab",
+   "fieldtype": "Tab Break",
+   "label": "Table"
+  },
+  {
+   "fieldname": "order_type",
+   "fieldtype": "Link",
+   "label": "Order Type",
+   "options": "Order Type",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fetch_from": "order_type.requires_table",
+   "fieldname": "requires_table",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Requires Table",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fetch_from": "order_type.requires_address",
+   "fieldname": "requires_address",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Requires Address",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.requires_table",
+   "fieldname": "table_section",
+   "fieldtype": "Section Break",
+   "label": "Select Table"
+  },
+  {
+   "fieldname": "table_list",
+   "fieldtype": "HTML",
+   "label": "Table List"
+  },
+  {
+   "fieldname": "restaurant_table",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Restaurant Table",
+   "options": "Restaurant Table"
+  },
+  {
+   "fieldname": "menu_tab",
+   "fieldtype": "Tab Break",
+   "label": "Menu"
+  },
+  {
+   "fieldname": "item_search",
+   "fieldtype": "Data",
+   "label": "Search Items",
+   "placeholder": "Search menu items..."
+  },
+  {
+   "fieldname": "column_break_menu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "course_filter",
+   "fieldtype": "Link",
+   "label": "Filter by Course",
+   "options": "Menu Course"
+  },
+  {
+   "fieldname": "section_break_menu_items",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "menu_items",
+   "fieldtype": "HTML",
+   "label": "Menu Items"
+  },
+  {
+   "fieldname": "customer_tab",
+   "fieldtype": "Tab Break",
+   "label": "Customer"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_filter": 1,
+   "in_global_search": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_customer",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "no_of_pax",
+   "fieldtype": "Int",
+   "label": "Number of Guests"
+  },
+  {
+   "fetch_from": "customer.mobile_no",
+   "fieldname": "mobile_number",
+   "fieldtype": "Data",
+   "label": "Mobile Number"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.requires_address",
+   "fieldname": "section_break_address",
+   "fieldtype": "Section Break",
+   "label": "Delivery Address"
+  },
+  {
+   "fieldname": "delivery_address",
+   "fieldtype": "Link",
+   "label": "Delivery Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "order_tab",
+   "fieldtype": "Tab Break",
+   "label": "Order"
+  },
+  {
+   "fieldname": "cart_section",
+   "fieldtype": "Section Break",
+   "label": "Cart"
+  },
+  {
+   "fieldname": "cart_items",
+   "fieldtype": "HTML",
+   "label": "Cart Items"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_cart_table",
+   "fieldtype": "Section Break",
+   "label": "Order Items"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Restaurant Order Item"
+  },
+  {
+   "fieldname": "section_break_totals",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "net_total",
+   "fieldtype": "Currency",
+   "label": "Net Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_taxes",
+   "fieldtype": "Currency",
+   "label": "Total Taxes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "discount_amount",
+   "fieldtype": "Currency",
+   "label": "Discount Amount"
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "label": "Grand Total",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_details",
+   "fieldtype": "Section Break",
+   "label": "Additional Details"
+  },
+  {
+   "fieldname": "current_invoice",
+   "fieldtype": "Link",
+   "label": "Current Invoice",
+   "options": "POS Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pos_profile",
+   "fieldtype": "Link",
+   "label": "POS Profile",
+   "options": "POS Profile",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_details",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "waiter",
+   "fieldtype": "Link",
+   "label": "Waiter",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cashier",
+   "fieldtype": "Link",
+   "label": "Cashier",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_comments",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "comments",
+   "fieldtype": "Small Text",
+   "label": "Order Comments"
+  },
+  {
+   "fieldname": "modified_time",
+   "fieldtype": "Datetime",
+   "hidden": 1,
+   "label": "Modified Time",
+   "read_only": 1
+  }
+ ],
+ "hide_toolbar": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2024-12-22 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Restaurant Operations",
+ "name": "Restaurant Order",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Restaurant Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Restaurant User",
+   "write": 1
+  }
+ ],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,360 @@
+{
+ "actions": [],
+ "autoname": "prompt",
+ "creation": "2024-12-22 12:00:00",
+ "default_view": "List",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "image",
+  "company",
+  "invoice_series_prefix",
+  "aggregator_series_prefix",
+  "column_break_basic",
+  "branch",
+  "address",
+  "default_tax_template",
+  "section_break_aggregator",
+  "aggregator_settings",
+  "section_break_contact",
+  "email",
+  "phone",
+  "column_break_contact",
+  "website",
+  "section_break_menu",
+  "active_menu",
+  "room_wise_menu",
+  "menu_for_room",
+  "column_break_menu",
+  "default_room",
+  "order_type_wise_menu",
+  "order_type_menu",
+  "section_break_operational",
+  "opening_time",
+  "closing_time",
+  "column_break_operational",
+  "seating_capacity",
+  "is_active",
+  "section_break_address",
+  "address_line_1",
+  "address_line_2",
+  "city",
+  "column_break_address",
+  "state",
+  "pincode",
+  "country",
+  "section_break_tax",
+  "default_currency",
+  "timezone",
+  "column_break_tax",
+  "tax_id",
+  "gstin"
+ ],
+ "fields": [
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "hidden": 1,
+   "label": "Image",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "invoice_series_prefix",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Invoice Series Prefix",
+   "reqd": 1,
+   "description": "Prefix for POS invoices (e.g., REST-INV-)"
+  },
+  {
+   "fieldname": "aggregator_series_prefix",
+   "fieldtype": "Data",
+   "label": "Aggregator Series Prefix",
+   "description": "Prefix for aggregator orders (Zomato, Swiggy)"
+  },
+  {
+   "fieldname": "column_break_basic",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Branch",
+   "options": "Branch",
+   "reqd": 1
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Link",
+   "label": "Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "default_tax_template",
+   "fieldtype": "Link",
+   "label": "Default Tax Template",
+   "options": "Sales Taxes and Charges Template"
+  },
+  {
+   "fieldname": "section_break_aggregator",
+   "fieldtype": "Section Break",
+   "label": "Aggregator Settings",
+   "collapsible": 1,
+   "description": "Configure food delivery aggregators (Zomato, Swiggy, etc.)"
+  },
+  {
+   "fieldname": "aggregator_settings",
+   "fieldtype": "Table",
+   "label": "Aggregator Settings",
+   "options": "Aggregator Settings"
+  },
+  {
+   "fieldname": "section_break_contact",
+   "fieldtype": "Section Break",
+   "label": "Contact Details"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Data",
+   "label": "Website",
+   "options": "URL"
+  },
+  {
+   "fieldname": "section_break_menu",
+   "fieldtype": "Section Break",
+   "label": "Menu Configuration"
+  },
+  {
+   "fieldname": "active_menu",
+   "fieldtype": "Link",
+   "label": "Default Menu",
+   "options": "Restaurant Menu"
+  },
+  {
+   "default": "0",
+   "fieldname": "room_wise_menu",
+   "fieldtype": "Check",
+   "label": "Room Wise Menu",
+   "description": "Enable to assign different menus to different rooms"
+  },
+  {
+   "depends_on": "eval:doc.room_wise_menu",
+   "fieldname": "menu_for_room",
+   "fieldtype": "Table",
+   "label": "Menu For Room",
+   "options": "Menu for Room"
+  },
+  {
+   "fieldname": "column_break_menu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_room",
+   "fieldtype": "Link",
+   "label": "Default Room",
+   "options": "Restaurant Room"
+  },
+  {
+   "default": "0",
+   "fieldname": "order_type_wise_menu",
+   "fieldtype": "Check",
+   "label": "Order Type Wise Menu",
+   "description": "Enable to assign different menus for Dine-in, Takeaway, etc."
+  },
+  {
+   "depends_on": "eval:doc.order_type_wise_menu",
+   "fieldname": "order_type_menu",
+   "fieldtype": "Table",
+   "label": "Order Type Menu",
+   "options": "Restaurant Order Type Menu"
+  },
+  {
+   "fieldname": "section_break_operational",
+   "fieldtype": "Section Break",
+   "label": "Operational Details"
+  },
+  {
+   "fieldname": "opening_time",
+   "fieldtype": "Time",
+   "label": "Opening Time",
+   "default": "09:00:00"
+  },
+  {
+   "fieldname": "closing_time",
+   "fieldtype": "Time",
+   "label": "Closing Time",
+   "default": "23:00:00"
+  },
+  {
+   "fieldname": "column_break_operational",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "seating_capacity",
+   "fieldtype": "Int",
+   "label": "Seating Capacity",
+   "default": "50"
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_break_address",
+   "fieldtype": "Section Break",
+   "label": "Address Details",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "address_line_1",
+   "fieldtype": "Data",
+   "label": "Address Line 1"
+  },
+  {
+   "fieldname": "address_line_2",
+   "fieldtype": "Data",
+   "label": "Address Line 2"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "column_break_address",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State"
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "Pincode"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "default": "India"
+  },
+  {
+   "fieldname": "section_break_tax",
+   "fieldtype": "Section Break",
+   "label": "Tax & Compliance",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "default_currency",
+   "fieldtype": "Link",
+   "label": "Default Currency",
+   "options": "Currency",
+   "default": "INR"
+  },
+  {
+   "fieldname": "timezone",
+   "fieldtype": "Select",
+   "label": "Timezone",
+   "options": "Asia/Kolkata\nAsia/Dubai\nAmerica/New_York\nEurope/London",
+   "default": "Asia/Kolkata"
+  },
+  {
+   "fieldname": "column_break_tax",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tax_id",
+   "fieldtype": "Data",
+   "label": "Tax ID"
+  },
+  {
+   "fieldname": "gstin",
+   "fieldtype": "Data",
+   "label": "GSTIN",
+   "description": "Goods and Services Tax Identification Number"
+  }
+ ],
+ "image_field": "image",
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-12-23 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Restaurant Operations",
+ "name": "Restaurant",
+ "naming_rule": "Set by user",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "set_user_permissions": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant User",
+   "select": 1
+  }
+ ],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,222 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "QUE-.YYYY.-.#####",
+ "creation": "2025-01-15 12:00:00",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "customer_info_section",
+  "customer_name",
+  "mobile_number",
+  "email",
+  "party_size",
+  "column_break_customer",
+  "queue_position",
+  "estimated_wait_time",
+  "notes",
+  "status_section",
+  "status",
+  "check_in_time",
+  "column_break_status",
+  "seated_time",
+  "assigned_table",
+  "assigned_invoice",
+  "notification_section",
+  "queue_reminder_sent",
+  "location_section",
+  "restaurant",
+  "branch"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer_info_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Information"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mobile_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Mobile Number",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "default": "2",
+   "fieldname": "party_size",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Party Size",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_customer",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "queue_position",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Queue Position",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimated_wait_time",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Est. Wait (mins)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "default": "Waiting",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Waiting\nNotified\nSeated\nCancelled\nNo-Show",
+   "reqd": 1
+  },
+  {
+   "default": "Now",
+   "fieldname": "check_in_time",
+   "fieldtype": "Datetime",
+   "label": "Check-in Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "seated_time",
+   "fieldtype": "Datetime",
+   "label": "Seated Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "assigned_table",
+   "fieldtype": "Link",
+   "label": "Assigned Table",
+   "options": "Restaurant Table"
+  },
+  {
+   "fieldname": "assigned_invoice",
+   "fieldtype": "Link",
+   "label": "Assigned Invoice",
+   "options": "POS Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notification_section",
+   "fieldtype": "Section Break",
+   "label": "Notifications"
+  },
+  {
+   "default": "0",
+   "fieldname": "queue_reminder_sent",
+   "fieldtype": "Check",
+   "label": "Queue Reminder Sent",
+   "read_only": 1,
+   "description": "Checked when automatic queue reminder has been sent"
+  },
+  {
+   "fieldname": "location_section",
+   "fieldtype": "Section Break",
+   "label": "Location"
+  },
+  {
+   "fieldname": "restaurant",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Restaurant",
+   "options": "Restaurant",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "restaurant.branch",
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Branch",
+   "options": "Branch",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-01-15 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Restaurant Operations",
+ "name": "Queue Entry",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant User",
+   "select": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "queue_position",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1
+}

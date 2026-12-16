@@ -1,0 +1,290 @@
+{
+ "actions": [],
+ "autoname": "field:restaurant",
+ "creation": "2025-01-16 12:00:00",
+ "default_view": "List",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "restaurant",
+  "section_break_sms",
+  "sms_enabled",
+  "sms_provider",
+  "column_break_sms",
+  "sms_api_key",
+  "sms_sender_id",
+  "sms_auth_token",
+  "section_break_whatsapp",
+  "whatsapp_enabled",
+  "whatsapp_provider",
+  "column_break_whatsapp",
+  "whatsapp_api_key",
+  "whatsapp_phone_number_id",
+  "whatsapp_business_account_id",
+  "section_break_templates",
+  "queue_ready_template",
+  "reservation_confirm_template",
+  "column_break_templates",
+  "reservation_reminder_template",
+  "reservation_cancel_template",
+  "section_break_reminder",
+  "send_reservation_reminder",
+  "reminder_minutes_before",
+  "column_break_reminder",
+  "send_queue_notification",
+  "section_break_queue_reminder",
+  "send_queue_reminder",
+  "queue_reminder_minutes_before",
+  "column_break_queue_reminder",
+  "queue_reminder_template",
+  "section_break_variables",
+  "template_variables_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "restaurant",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Restaurant",
+   "options": "Restaurant",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "section_break_sms",
+   "fieldtype": "Section Break",
+   "label": "SMS Settings"
+  },
+  {
+   "default": "0",
+   "fieldname": "sms_enabled",
+   "fieldtype": "Check",
+   "label": "Enable SMS Notifications"
+  },
+  {
+   "depends_on": "eval:doc.sms_enabled",
+   "fieldname": "sms_provider",
+   "fieldtype": "Select",
+   "label": "SMS Provider",
+   "options": "\nMSG91\nTwilio\nFrappe SMS"
+  },
+  {
+   "fieldname": "column_break_sms",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.sms_enabled",
+   "fieldname": "sms_api_key",
+   "fieldtype": "Password",
+   "label": "SMS API Key"
+  },
+  {
+   "depends_on": "eval:doc.sms_enabled && doc.sms_provider == 'MSG91'",
+   "fieldname": "sms_sender_id",
+   "fieldtype": "Data",
+   "label": "Sender ID",
+   "description": "6 character sender ID for MSG91"
+  },
+  {
+   "depends_on": "eval:doc.sms_enabled && doc.sms_provider == 'Twilio'",
+   "fieldname": "sms_auth_token",
+   "fieldtype": "Password",
+   "label": "Auth Token",
+   "description": "Twilio Auth Token"
+  },
+  {
+   "fieldname": "section_break_whatsapp",
+   "fieldtype": "Section Break",
+   "label": "WhatsApp Settings"
+  },
+  {
+   "default": "0",
+   "fieldname": "whatsapp_enabled",
+   "fieldtype": "Check",
+   "label": "Enable WhatsApp Notifications"
+  },
+  {
+   "depends_on": "eval:doc.whatsapp_enabled",
+   "fieldname": "whatsapp_provider",
+   "fieldtype": "Select",
+   "label": "WhatsApp Provider",
+   "options": "\nTwilio\nGupshup\nMeta Cloud API"
+  },
+  {
+   "fieldname": "column_break_whatsapp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.whatsapp_enabled",
+   "fieldname": "whatsapp_api_key",
+   "fieldtype": "Password",
+   "label": "WhatsApp API Key"
+  },
+  {
+   "depends_on": "eval:doc.whatsapp_enabled && doc.whatsapp_provider == 'Meta Cloud API'",
+   "fieldname": "whatsapp_phone_number_id",
+   "fieldtype": "Data",
+   "label": "Phone Number ID",
+   "description": "Meta WhatsApp Business Phone Number ID"
+  },
+  {
+   "depends_on": "eval:doc.whatsapp_enabled",
+   "fieldname": "whatsapp_business_account_id",
+   "fieldtype": "Data",
+   "label": "Business Account ID"
+  },
+  {
+   "fieldname": "section_break_templates",
+   "fieldtype": "Section Break",
+   "label": "Message Templates",
+   "description": "Use variables: {customer_name}, {party_size}, {table_name}, {time}, {date}, {restaurant_name}, {queue_position}, {wait_time}"
+  },
+  {
+   "fieldname": "queue_ready_template",
+   "fieldtype": "Small Text",
+   "label": "Queue Ready Message",
+   "default": "Hi {customer_name}! Your table is ready at {restaurant_name}. Please proceed to {table_name}. Thank you for waiting!"
+  },
+  {
+   "fieldname": "reservation_confirm_template",
+   "fieldtype": "Small Text",
+   "label": "Reservation Confirmation",
+   "default": "Hi {customer_name}! Your reservation at {restaurant_name} is confirmed for {date} at {time} for {party_size} guests. See you soon!"
+  },
+  {
+   "fieldname": "column_break_templates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reservation_reminder_template",
+   "fieldtype": "Small Text",
+   "label": "Reservation Reminder",
+   "default": "Reminder: Your reservation at {restaurant_name} is today at {time} for {party_size} guests. We look forward to seeing you!"
+  },
+  {
+   "fieldname": "reservation_cancel_template",
+   "fieldtype": "Small Text",
+   "label": "Reservation Cancellation",
+   "default": "Hi {customer_name}, your reservation at {restaurant_name} for {date} at {time} has been cancelled. Please contact us to reschedule."
+  },
+  {
+   "fieldname": "section_break_reminder",
+   "fieldtype": "Section Break",
+   "label": "Automation Settings"
+  },
+  {
+   "default": "1",
+   "fieldname": "send_reservation_reminder",
+   "fieldtype": "Check",
+   "label": "Send Reservation Reminders",
+   "description": "Automatically send reminder before reservation time"
+  },
+  {
+   "default": "60",
+   "depends_on": "eval:doc.send_reservation_reminder",
+   "fieldname": "reminder_minutes_before",
+   "fieldtype": "Int",
+   "label": "Minutes Before",
+   "description": "Send reminder this many minutes before reservation"
+  },
+  {
+   "fieldname": "column_break_reminder",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "send_queue_notification",
+   "fieldtype": "Check",
+   "label": "Send Queue Notifications",
+   "description": "Automatically notify when table is ready"
+  },
+  {
+   "fieldname": "section_break_queue_reminder",
+   "fieldtype": "Section Break",
+   "label": "Queue Reminder Settings",
+   "description": "Automatically notify customers when their turn is approaching"
+  },
+  {
+   "default": "0",
+   "fieldname": "send_queue_reminder",
+   "fieldtype": "Check",
+   "label": "Send Queue Reminders",
+   "description": "Automatically notify customers X minutes before their estimated turn"
+  },
+  {
+   "default": "15",
+   "depends_on": "eval:doc.send_queue_reminder",
+   "fieldname": "queue_reminder_minutes_before",
+   "fieldtype": "Int",
+   "label": "Notify Minutes Before Turn",
+   "description": "Send reminder this many minutes before estimated turn (e.g. 15 = notify when ~15 min left)"
+  },
+  {
+   "fieldname": "column_break_queue_reminder",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.send_queue_reminder",
+   "fieldname": "queue_reminder_template",
+   "fieldtype": "Small Text",
+   "label": "Queue Reminder Message",
+   "default": "Hi {customer_name}! Your table at {restaurant_name} will be ready in approximately {wait_time} minutes. Please be ready! Position: #{queue_position}"
+  },
+  {
+   "fieldname": "section_break_variables",
+   "fieldtype": "Section Break",
+   "label": "Template Variables Reference",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "template_variables_html",
+   "fieldtype": "HTML",
+   "label": "Variables",
+   "options": "<div class='alert alert-info'><strong>Available Variables:</strong><br><code>{customer_name}</code> - Customer's name<br><code>{party_size}</code> - Number of guests<br><code>{table_name}</code> - Assigned table name<br><code>{time}</code> - Reservation/Queue time<br><code>{date}</code> - Reservation date<br><code>{restaurant_name}</code> - Restaurant name<br><code>{queue_position}</code> - Position in queue<br><code>{wait_time}</code> - Estimated wait time in minutes</div>"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-01-16 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Restaurant Operations",
+ "name": "Restaurant Notification Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "set_user_permissions": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

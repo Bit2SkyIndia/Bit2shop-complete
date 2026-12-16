@@ -1,0 +1,2 @@
+# Add your app's Python dependencies here
+# Example: requests>=2.25.0

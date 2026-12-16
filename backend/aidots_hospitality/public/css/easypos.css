@@ -1,0 +1,142 @@
+/*
+ * EasyPOS Brand Theme
+ * Overrides Frappe default styling with EasyPOS brand identity
+ */
+
+:root,
+[data-theme="light"] {
+	/* Brand Colors */
+	--easypos-primary: #2563EB;
+	--easypos-primary-dark: #1D4ED8;
+	--easypos-primary-light: #DBEAFE;
+	--easypos-accent: #1E293B;
+
+	/* Override Frappe primary colors */
+	--primary: var(--easypos-primary);
+	--primary-color: var(--easypos-primary);
+	--btn-primary: var(--easypos-primary);
+	--border-primary: var(--easypos-primary);
+	--brand-color: var(--easypos-primary);
+	--checkbox-gradient: linear-gradient(180deg, var(--easypos-primary) -124.51%, var(--easypos-primary) 100%);
+	--progress-bar-bg: var(--easypos-primary);
+}
+
+[data-theme="dark"] {
+	--easypos-primary: #3B82F6;
+	--easypos-primary-dark: #2563EB;
+	--easypos-primary-light: #1E3A5F;
+
+	--primary: var(--easypos-primary);
+	--primary-color: var(--easypos-primary);
+	--btn-primary: var(--easypos-primary);
+	--border-primary: var(--easypos-primary);
+	--brand-color: var(--easypos-primary);
+	--checkbox-gradient: linear-gradient(180deg, var(--easypos-primary) -124.51%, var(--easypos-primary) 100%);
+	--progress-bar-bg: var(--easypos-primary);
+}
+
+/* ─── Navbar ─── */
+.navbar {
+	background-color: #fff;
+	border-bottom: 2px solid var(--easypos-primary);
+}
+
+[data-theme="dark"] .navbar {
+	background-color: var(--gray-900);
+	border-bottom: 2px solid var(--easypos-primary);
+}
+
+.navbar .navbar-brand .app-logo {
+	height: 28px;
+}
+
+/* ─── Buttons ─── */
+.btn.btn-primary {
+	background-color: var(--easypos-primary);
+	border-color: var(--easypos-primary);
+	color: #fff;
+}
+
+.btn.btn-primary:hover,
+.btn.btn-primary:focus {
+	background-color: var(--easypos-primary-dark);
+	border-color: var(--easypos-primary-dark);
+}
+
+.btn-primary-light {
+	background-color: var(--easypos-primary-light);
+	color: var(--easypos-primary);
+}
+
+.btn-primary-light:hover {
+	color: var(--easypos-primary-dark);
+}
+
+/* ─── Links ─── */
+a {
+	color: var(--easypos-primary);
+}
+
+a:hover {
+	color: var(--easypos-primary-dark);
+}
+
+/* ─── Login Page ─── */
+.for-login .page-card,
+.for-forgot .page-card,
+.for-signup .page-card {
+	border-top: 3px solid var(--easypos-primary);
+}
+
+.for-login .page-card .page-card-head .title,
+.for-forgot .page-card .page-card-head .title,
+.for-signup .page-card .page-card-head .title {
+	color: var(--easypos-accent);
+}
+
+/* ─── Sidebar Active ─── */
+.desk-sidebar .sidebar-menu .selected,
+.desk-sidebar .sidebar-menu a.selected {
+	color: var(--easypos-primary);
+	background-color: var(--easypos-primary-light);
+}
+
+/* ─── Page Head ─── */
+.page-head .page-title .title-text {
+	color: var(--easypos-accent);
+}
+
+/* ─── Indicators ─── */
+.indicator-pill.blue,
+.indicator-pill.blue::before {
+	color: var(--easypos-primary);
+}
+
+/* ─── Form Tabs Active ─── */
+.form-tabs .nav-link.active {
+	border-bottom-color: var(--easypos-primary);
+	color: var(--easypos-primary);
+}
+
+/* ─── Notifications Badge ─── */
+.notifications-unseen svg {
+	fill: var(--easypos-primary);
+}
+
+/* ─── Help Dropdown Branding ─── */
+.dropdown-help .dropdown-menu .dropdown-item:hover {
+	color: var(--easypos-primary);
+}
+
+/* ─── Awesomebar Focus ─── */
+#navbar-search:focus {
+	border-color: var(--easypos-primary);
+	box-shadow: 0 0 0 2px var(--easypos-primary-light);
+}
+
+/* ─── Frappe Control Focus ─── */
+.frappe-control .form-control:focus,
+.frappe-control select:focus {
+	border-color: var(--easypos-primary);
+	box-shadow: 0 0 0 2px var(--easypos-primary-light);
+}

@@ -1,0 +1,11 @@
+{
+  "doctype": "Role",
+  "name": "Kitchen User",
+  "role_name": "Kitchen User",
+  "desk_access": 1,
+  "disabled": 0,
+  "is_custom": 1,
+  "home_page": "/app/kot",
+  "restrict_to_domain": "",
+  "two_factor_auth": 0
+}

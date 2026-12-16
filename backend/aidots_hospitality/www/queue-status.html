@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Queue Status{% if restaurant_name %} - {{ restaurant_name }}{% endif %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #121214;
+            color: #f1dfda;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            padding: 20px 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 16px 0 24px;
+        }
+        .header .restaurant-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #FF5722;
+            letter-spacing: 0.5px;
+        }
+        .header .subtitle {
+            font-size: 13px;
+            color: rgba(241,223,218,0.4);
+            margin-top: 4px;
+        }
+
+        /* Status Card */
+        .status-card {
+            background: #1E1E22;
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+            position: relative;
+            overflow: hidden;
+        }
+        .status-card.waiting {
+            border-color: rgba(255,152,0,0.3);
+        }
+        .status-card.notified {
+            border-color: rgba(76,175,80,0.4);
+            background: linear-gradient(135deg, #1E1E22 0%, #1a2e1a 100%);
+        }
+        .status-card.seated {
+            border-color: rgba(124,77,255,0.3);
+        }
+        .status-card.done {
+            border-color: rgba(255,255,255,0.08);
+            opacity: 0.7;
+        }
+
+        .position-number {
+            font-size: 72px;
+            font-weight: 800;
+            color: #FF9800;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .notified .position-number {
+            font-size: 64px;
+            color: #4CAF50;
+        }
+        .seated .position-number {
+            font-size: 48px;
+            color: #7C4DFF;
+        }
+
+        .status-label {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .status-sublabel {
+            font-size: 14px;
+            color: rgba(241,223,218,0.5);
+            line-height: 1.5;
+        }
+
+        /* Waiting dots animation */
+        .waiting-dots {
+            display: inline-flex;
+            gap: 6px;
+            margin-top: 16px;
+        }
+        .waiting-dots .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #FF9800;
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+        .waiting-dots .dot:nth-child(2) { animation-delay: 0.2s; }
+        .waiting-dots .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulse {
+            0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+            40% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* Checkmark animation */
+        .checkmark-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(76,175,80,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            animation: scaleIn 0.5s ease-out;
+        }
+        .checkmark-circle svg {
+            width: 40px;
+            height: 40px;
+            stroke: #4CAF50;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            background: #1E1E22;
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .info-item .label {
+            font-size: 12px;
+            color: rgba(241,223,218,0.4);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-item .value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .info-item .value.orange { color: #FF9800; }
+        .info-item .value.green { color: #4CAF50; }
+        .info-item .value.blue { color: #64B5F6; }
+        .info-item .value.white { color: #f1dfda; }
+
+        /* Customer info bar */
+        .customer-bar {
+            background: #1E1E22;
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .customer-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255,87,34,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #FF5722;
+            flex-shrink: 0;
+        }
+        .customer-info {
+            flex: 1;
+        }
+        .customer-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .customer-detail {
+            font-size: 13px;
+            color: rgba(241,223,218,0.4);
+            margin-top: 2px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 24px 0 16px;
+        }
+        .refresh-indicator {
+            font-size: 12px;
+            color: rgba(241,223,218,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .refresh-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: blink 2s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .powered-by {
+            font-size: 11px;
+            color: rgba(241,223,218,0.15);
+            margin-top: 8px;
+        }
+
+        /* Error state */
+        .error-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .error-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        .error-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .error-detail {
+            font-size: 14px;
+            color: rgba(241,223,218,0.4);
+            line-height: 1.5;
+        }
+
+        /* Update flash */
+        .flash {
+            animation: flash 0.3s ease-out;
+        }
+        @keyframes flash {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if error %}
+        <!-- Error State -->
+        <div class="error-container">
+            <div class="error-icon">&#128533;</div>
+            <div class="error-title">{{ error }}</div>
+            <div class="error-detail">{{ error_detail or '' }}</div>
+        </div>
+
+        {% else %}
+        <!-- Header -->
+        <div class="header">
+            <div class="restaurant-name">{{ restaurant_name }}</div>
+            <div class="subtitle">Queue Status</div>
+        </div>
+
+        <!-- Customer Bar -->
+        <div class="customer-bar">
+            <div class="customer-avatar">{{ entry.customer_name[0] | upper }}</div>
+            <div class="customer-info">
+                <div class="customer-name">{{ entry.customer_name }}</div>
+                <div class="customer-detail">{{ entry.party_size }} guest{{ 's' if entry.party_size != 1 else '' }}</div>
+            </div>
+        </div>
+
+        <!-- Status Card (dynamic content updated by JS) -->
+        <div class="status-card {{ 'waiting' if entry.status == 'Waiting' else 'notified' if entry.status == 'Notified' else 'seated' if entry.status == 'Seated' else 'done' }}" id="statusCard">
+
+            {% if entry.status == 'Waiting' %}
+                <div class="position-number" id="positionNumber">#{{ entry.queue_position }}</div>
+                <div class="status-label">You're in the queue</div>
+                <div class="status-sublabel" id="statusSublabel">
+                    Est. wait ~{{ entry.estimated_wait_time or '?' }} min
+                </div>
+                <div class="waiting-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+
+            {% elif entry.status == 'Notified' %}
+                <div class="checkmark-circle">
+                    <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="position-number" style="font-size:28px; color:#4CAF50;">Your table is ready!</div>
+                <div class="status-sublabel">Please proceed to the host stand</div>
+
+            {% elif entry.status == 'Seated' %}
+                <div class="position-number" style="font-size:48px; color:#7C4DFF;">&#127869;</div>
+                <div class="status-label">Enjoy your meal!</div>
+                <div class="status-sublabel">You've been seated{% if entry.assigned_table %} at {{ entry.assigned_table }}{% endif %}</div>
+
+            {% else %}
+                <div class="position-number" style="font-size:48px; color:rgba(241,223,218,0.3);">&#8212;</div>
+                <div class="status-label" style="color:rgba(241,223,218,0.5);">No longer in queue</div>
+                <div class="status-sublabel">This queue entry has been {{ entry.status | lower }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Info Grid -->
+        {% if entry.status in ['Waiting', 'Notified'] %}
+        <div class="info-grid" id="infoGrid">
+            <div class="info-item">
+                <div class="label">Position</div>
+                <div class="value orange" id="infoPosition">#{{ entry.queue_position }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">People Ahead</div>
+                <div class="value blue" id="infoPeopleAhead">{{ people_ahead }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Est. Wait</div>
+                <div class="value orange" id="infoEstWait">~{{ entry.estimated_wait_time or '?' }} min</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Waiting For</div>
+                <div class="value white" id="infoWaited">{{ waited_minutes }} min</div>
+            </div>
+        </div>
+        {% elif entry.status == 'Seated' or entry.status == 'Notified' %}
+        <div class="info-grid">
+            <div class="info-item" style="grid-column: 1 / -1;">
+                <div class="label">Total Wait</div>
+                <div class="value green" id="infoWaited">{{ waited_minutes }} min</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="footer">
+            {% if entry.status in ['Waiting', 'Notified'] %}
+            <div class="refresh-indicator">
+                <div class="refresh-dot"></div>
+                <span>Live — updating every 15 seconds</span>
+            </div>
+            {% endif %}
+            <div class="powered-by">Powered by EasyPOS</div>
+        </div>
+
+        {% endif %}
+    </div>
+
+    {% if not error and entry.status in ['Waiting', 'Notified'] %}
+    <script>
+        const entryId = "{{ entry_id }}";
+        const API_URL = "/api/method/aidots_hospitality.restaurant_operations.api.queue.get_public_queue_status";
+
+        // Local waited time ticker (updates every minute between API polls)
+        let localWaitedMinutes = {{ waited_minutes }};
+        setInterval(() => {
+            localWaitedMinutes++;
+            const el = document.getElementById('infoWaited');
+            if (el) el.textContent = localWaitedMinutes + ' min';
+        }, 60000);
+
+        // Poll server every 15 seconds
+        async function refreshStatus() {
+            try {
+                const resp = await fetch(API_URL + "?entry_id=" + encodeURIComponent(entryId), {
+                    headers: { "X-Frappe-CSRF-Token": "None", "Accept": "application/json" }
+                });
+                const json = await resp.json();
+                const data = json.message;
+
+                if (!data || data.error) return;
+
+                // Update waited time from server
+                localWaitedMinutes = data.waited_minutes || 0;
+
+                const card = document.getElementById('statusCard');
+                const prevStatus = card.dataset.status || "{{ entry.status }}";
+
+                // Status changed — reload page for full re-render
+                if (data.status !== prevStatus) {
+                    window.location.reload();
+                    return;
+                }
+
+                card.dataset.status = data.status;
+
+                if (data.status === 'Waiting') {
+                    // Update position
+                    const posEl = document.getElementById('positionNumber');
+                    if (posEl) posEl.textContent = '#' + data.queue_position;
+
+                    const subEl = document.getElementById('statusSublabel');
+                    if (subEl) subEl.textContent = 'Est. wait ~' + (data.estimated_wait_time || '?') + ' min';
+
+                    // Update info grid
+                    const infoPos = document.getElementById('infoPosition');
+                    if (infoPos) infoPos.textContent = '#' + data.queue_position;
+
+                    const infoAhead = document.getElementById('infoPeopleAhead');
+                    if (infoAhead) infoAhead.textContent = data.people_ahead;
+
+                    const infoEst = document.getElementById('infoEstWait');
+                    if (infoEst) infoEst.textContent = '~' + (data.estimated_wait_time || '?') + ' min';
+
+                    const infoWait = document.getElementById('infoWaited');
+                    if (infoWait) infoWait.textContent = data.waited_minutes + ' min';
+
+                    // Flash to indicate update
+                    card.classList.remove('flash');
+                    void card.offsetWidth;
+                    card.classList.add('flash');
+                }
+            } catch (e) {
+                console.log('Refresh failed, will retry:', e.message);
+            }
+        }
+
+        setInterval(refreshStatus, 15000);
+    </script>
+    {% endif %}
+</body>
+</html>

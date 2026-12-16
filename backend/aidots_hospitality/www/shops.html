@@ -1,0 +1,66 @@
+{% extends "templates/web.html" %}
+
+{% block title %}Shops · EasyPOS{% endblock %}
+
+{% block page_content %}
+<style>
+  .ep-wrap{max-width:60rem;margin:2.5rem auto;padding:0 1.25rem;
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#2a2521}
+  .ep-head{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;
+    border-bottom:2px solid #c2714e;padding-bottom:1rem;margin-bottom:1.5rem}
+  .ep-head h1{font-size:1.9rem;margin:0;letter-spacing:-.01em}
+  .ep-badges{display:flex;gap:.6rem;margin-left:auto}
+  .ep-badge{background:#f0e0d6;color:#a5522f;border-radius:999px;
+    padding:.35rem .9rem;font-weight:600;font-size:.9rem}
+  .ep-badge b{font-size:1.1rem}
+  .ep-sub{color:#6d6459;margin:.4rem 0 1.5rem}
+  table.ep{width:100%;border-collapse:collapse;font-size:.95rem}
+  table.ep th{text-align:left;font-size:.72rem;letter-spacing:.06em;
+    text-transform:uppercase;color:#6d6459;padding:.6rem .8rem;
+    border-bottom:1px solid #d8ccbe}
+  table.ep td{padding:.7rem .8rem;border-bottom:1px solid #eee4d8;
+    vertical-align:middle}
+  .ep-site{font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+  .ep-tag{font-size:.72rem;font-weight:700;border-radius:5px;padding:.15em .5em}
+  .ep-tag.shop{background:#e2eede;color:#3f6a41}
+  .ep-tag.infra{background:#eee4d8;color:#8c6a45}
+  .ep-links a{color:#c2714e;text-decoration:none;font-weight:600;
+    margin-right:.9rem;font-size:.88rem}
+  .ep-links a:hover{text-decoration:underline}
+  .ep-num{color:#8c8377;font-variant-numeric:tabular-nums}
+</style>
+
+<div class="ep-wrap">
+  <div class="ep-head">
+    <h1>Shops</h1>
+    <div class="ep-badges">
+      <span class="ep-badge"><b>{{ shop_count }}</b> shops</span>
+      <span class="ep-badge"><b>{{ total }}</b> sites total</span>
+    </div>
+  </div>
+  <p class="ep-sub">Every shop is its own independent Frappe site &amp;
+    database (multi-tenant). Open a shop's POS or its admin Desk below.</p>
+
+  <table class="ep">
+    <thead>
+      <tr><th>#</th><th>Site</th><th>Type</th><th>Open</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="ep-num">{{ loop.index }}</td>
+        <td class="ep-site">{{ r.site }}</td>
+        <td>
+          {% if r.is_shop %}<span class="ep-tag shop">Shop</span>
+          {% else %}<span class="ep-tag infra">{{ r.kind }}</span>{% endif %}
+        </td>
+        <td class="ep-links">
+          <a href="https://{{ r.site }}/app" target="_blank" rel="noopener">Desk ↗</a>
+          <a href="https://{{ r.site }}" target="_blank" rel="noopener">POS ↗</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
