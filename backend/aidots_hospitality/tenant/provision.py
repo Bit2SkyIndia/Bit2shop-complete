@@ -167,10 +167,14 @@ def provision_site(token, site, shop_name, business_name, phone, address,
 
         owner_login = email.strip() if (email and email.strip()) \
             else "Administrator"
+        # SECURITY: never persist the owner's plain-text password to disk. The
+        # app signs the owner in with the password THEY typed on the form, so
+        # the server neither stores nor echoes it. Only the login name is kept
+        # (not a secret) so the admin registry can show who owns a shop.
         write_status(token, status="ready",
                      message="Your shop is ready",
                      site=site, url=url,
-                     admin_user=owner_login, admin_password=password)
+                     admin_user=owner_login)
 
         # Warm the fresh site so the owner's FIRST open isn't a cold start (the
         # web workers were just restarted above). Runs AFTER 'ready' is written,

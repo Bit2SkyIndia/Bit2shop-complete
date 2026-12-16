@@ -115,7 +115,7 @@ def get_pending_kots(production_unit=None, branch=None):
         filters=filters,
         fields=["name", "invoice", "restaurant_table", "date", "time",
                 "order_status", "type", "customer_name", "order_no",
-                "production", "branch", "creation"],
+                "comments", "production", "branch", "creation"],
         order_by="time asc"
     )
 

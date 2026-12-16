@@ -90,7 +90,15 @@ def get_provisioning_status(token):
     if not os.path.exists(p):
         return {"status": "unknown", "message": "No such registration"}
     with open(p) as f:
-        return json.load(f)
+        data = json.load(f)
+    # SECURITY: this endpoint is guest-open (the sign-up page polls it), so it
+    # must NEVER echo credentials. The app logs the owner in with the username
+    # and password they typed on the form — not anything returned here. Strip
+    # both defensively in case an older status file still carries them.
+    if isinstance(data, dict):
+        data.pop("admin_password", None)
+        data.pop("admin_user", None)
+    return data
 
 
 @frappe.whitelist(allow_guest=True)
@@ -294,11 +302,16 @@ def get_starter_catalog(business_type):
     }
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
 def list_all_shops(kind=None):
     """Central registry (JSON): every shop/restaurant provisioned via this
     coordinator, read from the provisioning status files. `kind='restaurant'`
-    returns only restaurants. Each shop is its own site (retail model)."""
+    returns only restaurants. Each shop is its own site (retail model).
+
+    ADMIN-ONLY: this is an internal Bit2Sky tool. It must never be reachable
+    without a server administrator session."""
+    if "System Manager" not in frappe.get_roles():
+        frappe.throw("Not permitted", frappe.PermissionError)
     from aidots_hospitality.tenant.starter_data import is_restaurant_type
     d = _status_dir()
     out = []
@@ -326,7 +339,7 @@ def list_all_shops(kind=None):
             "name": name,
             "url": s.get("url") or "",
             "admin_user": s.get("admin_user") or "Administrator",
-            "admin_password": s.get("admin_password") or "",
+            # SECURITY: plain-text passwords are never stored or returned.
             "business_type": bt or ("restaurant" if is_rest else ""),
             "is_restaurant": 1 if is_rest else 0,
             "company": company,
@@ -339,10 +352,15 @@ def list_all_shops(kind=None):
     return {"count": len(out), "shops": out}
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
 def shops_registry(kind=None):
     """Central registry (styled HTML page): all shops/restaurants with login +
-    links, so everything is visible from one place. Open in a browser."""
+    links, so everything is visible from one place. Open in a browser.
+
+    ADMIN-ONLY: internal Bit2Sky tool — never reachable without a server
+    administrator session."""
+    if "System Manager" not in frappe.get_roles():
+        frappe.throw("Not permitted", frappe.PermissionError)
     data = list_all_shops(kind=kind)
     shops = data["shops"]
     rests = [s for s in shops if s["is_restaurant"]]
@@ -372,12 +390,9 @@ def shops_registry(kind=None):
                 '<span class="v mono">{site}</span></div>'
                 '  <div class="krow"><span class="k">Username</span>'
                 '<span class="v mono">{user}</span></div>'
-                '  <div class="krow"><span class="k">Password</span>'
-                '<span class="v mono pass">{pw}</span></div>'
                 '  {btn}'
                 '</div>'.format(name=esc(s["name"]), badge=badge, site=site,
-                                user=esc(s["admin_user"]),
-                                pw=esc(s["admin_password"]), btn=btn))
+                                user=esc(s["admin_user"]), btn=btn))
         return "".join(out)
 
     # NOTE: this is a FRAGMENT rendered inside Frappe's web-page template

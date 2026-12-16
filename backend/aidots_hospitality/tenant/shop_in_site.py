@@ -422,9 +422,12 @@ def provision_shop_in_site(token, shop_name, business_name, phone, address,
             except Exception:
                 pass
 
+        # SECURITY: never persist the owner's plain-text password — the app
+        # signs them in with the password they typed. Only the login name is
+        # stored (not a secret).
         write_status(token, status="ready",
                      message="Your shop is ready",
-                     admin_user=login_email, admin_password=password,
+                     admin_user=login_email,
                      company=company_name, pos_profile=pos_name,
                      item_count=len(catalog.get("items", [])))
     except Exception as e:
