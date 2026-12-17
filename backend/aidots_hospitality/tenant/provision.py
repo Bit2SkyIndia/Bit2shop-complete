@@ -42,29 +42,26 @@ def _send_welcome_email(email, shop_name, url, username, password):
     """Send the new shop owner their login details. Runs on the control site,
     which has outgoing email configured (common_site_config SMTP)."""
     shop = frappe.utils.escape_html(shop_name or "your shop")
-    subject = "Welcome to EasyPOS \u2014 your shop is ready"
+    subject = "Welcome to Bit2Shop \u2014 your shop is ready"
     message = (
         "<div style='font-family:Arial,Helvetica,sans-serif;color:#241f1b'>"
-        "<h2 style='color:#8B4513;margin:0 0 6px'>Welcome to EasyPOS \U0001F389</h2>"
+        "<h2 style='color:#8B4513;margin:0 0 6px'>Welcome to Bit2Shop \U0001F389</h2>"
         "<p>Your shop <b>{shop}</b> is ready. Use these details to sign in:</p>"
         "<table cellpadding='7' style='border-collapse:collapse;font-size:14px;"
         "background:#f7ece1;border-radius:8px'>"
-        "<tr><td style='color:#6b635b'>Shop link</td>"
-        "<td><b>{url}</b></td></tr>"
-        "<tr><td style='color:#6b635b'>Username</td>"
+        "<tr><td style='color:#6b635b'>Email</td>"
         "<td><b>{user}</b></td></tr>"
         "<tr><td style='color:#6b635b'>Password</td>"
         "<td><b>{pw}</b></td></tr>"
         "</table>"
-        "<p style='font-size:13px;color:#6b635b'>Open the EasyPOS app, enter the "
-        "shop link as the server, then sign in with the username and password "
-        "above.</p>"
+        "<p style='font-size:13px;color:#6b635b'>Open the Bit2Shop app and sign in "
+        "with the email and password above.</p>"
         "<p style='font-size:12.5px;color:#9a9088'>Keep this email safe. You can "
         "change your password anytime from the app &rarr; \u201CForgot "
         "password?\u201D</p>"
-        "<p style='font-size:12.5px;color:#9a9088'>\u2014 Team EasyPOS</p>"
+        "<p style='font-size:12.5px;color:#9a9088'>\u2014 Team Bit2Shop</p>"
         "</div>"
-    ).format(shop=shop, url=url, user=username, pw=password)
+    ).format(shop=shop, user=username, pw=password)
     frappe.sendmail(recipients=[email], subject=subject, message=message,
                     now=True)
 
