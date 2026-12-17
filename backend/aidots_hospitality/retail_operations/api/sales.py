@@ -55,6 +55,9 @@ def create_pos_sale(items, payments, customer=None, pos_profile=None,
     s_warehouse = frappe.db.get_value(
         "POS Profile", pos_profile, "warehouse") if pos_profile else None
 
+    from aidots_hospitality.tenant.licence import enforce_shop_active
+    enforce_shop_active(company)
+
     # GST (inclusive, per item): each line carries its own Item Tax Template so
     # ERPNext splits the tax OUT of the GST-inclusive rate (retail MRP). We add
     # one inclusive Output GST tax row below when any line is taxable. The rate

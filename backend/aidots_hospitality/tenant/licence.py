@@ -1,5 +1,5 @@
 import frappe
-from frappe.utils import now_datetime, cint
+from frappe.utils import now_datetime, nowdate, getdate, cint
 from aidots_hospitality.licensing import signing
 
 RATE_WINDOW_SEC = 60
@@ -71,3 +71,86 @@ def get_licence(identifier, activation_key=None):
     result = build_signed_licence(name)
     result["found"] = True
     return result
+
+
+def _enforcement_on():
+    return bool(frappe.conf.get("enforce_licence"))
+
+
+def _resolve_license_for_request(shop=None):
+    if shop:
+        name = frappe.db.get_value(
+            "Shop License", {"shop": str(shop).strip().lower()}, "name"
+        )
+        if name:
+            return name
+    user = frappe.session.user
+    if user and user not in ("Guest", "Administrator"):
+        email = frappe.db.get_value("User", user, "email") or user
+        name = frappe.db.get_value(
+            "Shop License", {"owner_email": (email or "").strip().lower()}, "name"
+        )
+        if name:
+            return name
+    return None
+
+
+def check_shop_active(shop=None):
+    allowed = {"active": True, "state": "active", "expiry": None, "message": ""}
+    if not _enforcement_on():
+        return allowed
+
+    name = _resolve_license_for_request(shop)
+    if not name:
+        return allowed
+
+    lic = frappe.db.get_value(
+        "Shop License", name, ["status", "expiry_date", "grace_days"], as_dict=True
+    )
+    if not lic:
+        return allowed
+
+    expiry_str = str(lic.expiry_date) if lic.expiry_date else None
+
+    if lic.status == "suspended":
+        return {
+            "active": False,
+            "state": "suspended",
+            "expiry": expiry_str,
+            "message": "This shop is suspended. Please contact support.",
+        }
+
+    if not lic.expiry_date:
+        return {"active": True, "state": "active", "expiry": None, "message": ""}
+
+    today = getdate(nowdate())
+    expiry = getdate(lic.expiry_date)
+    grace = cint(lic.grace_days)
+
+    if today <= expiry:
+        return {"active": True, "state": "active", "expiry": expiry_str, "message": ""}
+
+    days_past = (today - expiry).days
+    if days_past <= grace:
+        return {
+            "active": True,
+            "state": "grace",
+            "expiry": expiry_str,
+            "message": "Plan expired. Please renew to keep billing.",
+        }
+
+    return {
+        "active": False,
+        "state": "expired",
+        "expiry": expiry_str,
+        "message": "Plan expired. Please renew to continue billing.",
+    }
+
+
+def enforce_shop_active(shop=None):
+    result = check_shop_active(shop)
+    if not result.get("active"):
+        frappe.throw(
+            result.get("message") or "Your plan has expired. Please renew to continue.",
+            title="Licence",
+        )
