@@ -71,6 +71,8 @@ def get_licence(identifier, activation_key=None):
     )
     result = build_signed_licence(name)
     result["found"] = True
+    result["enforce"] = _enforcement_on()
+    result["require_code"] = bool(licensing_setting("require_activation_code", 1))
     return result
 
 
@@ -248,6 +250,7 @@ def activate(activation_key, device_id, device_name=None):
     frappe.db.commit()
     result = build_signed_licence(name)
     result["success"] = True
+    result["enforce"] = _enforcement_on()
     return result
 
 
