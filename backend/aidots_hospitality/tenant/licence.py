@@ -154,3 +154,91 @@ def enforce_shop_active(shop=None):
             result.get("message") or "Your plan has expired. Please renew to continue.",
             title="Licence",
         )
+
+
+def _devices(license_name):
+    return frappe.get_all(
+        "Shop Device",
+        filters={"shop_license": license_name},
+        fields=["device_id", "device_name", "last_seen"],
+        order_by="last_seen asc",
+    )
+
+
+def _license_by_key(activation_key):
+    key = (activation_key or "").strip().upper()
+    if not key:
+        return None
+    return frappe.db.get_value("Shop License", {"activation_key": key}, "name")
+
+
+@frappe.whitelist(allow_guest=True)
+def activate(activation_key, device_id, device_name=None):
+    _rate_limit()
+    did = (device_id or "").strip()
+    if not did:
+        return {"success": False, "error": "Missing device id"}
+
+    name = _license_by_key(activation_key)
+    if not name:
+        return {"success": False, "error": "Invalid activation key"}
+
+    if frappe.db.get_value("Shop License", name, "status") == "suspended":
+        return {"success": False, "error": "This shop is suspended. Please contact support."}
+
+    existing = frappe.db.get_value(
+        "Shop Device", {"shop_license": name, "device_id": did}, "name"
+    )
+    if existing:
+        frappe.db.set_value(
+            "Shop Device", existing, "last_seen", now_datetime(), update_modified=False
+        )
+    else:
+        limit = cint(frappe.db.get_value("Shop License", name, "device_limit"))
+        count = frappe.db.count("Shop Device", {"shop_license": name})
+        if limit > 0 and count >= limit:
+            return {
+                "success": False,
+                "error": "device_limit_reached",
+                "devices": _devices(name),
+            }
+        frappe.get_doc(
+            {
+                "doctype": "Shop Device",
+                "shop_license": name,
+                "device_id": did,
+                "device_name": device_name or "Device",
+                "last_seen": now_datetime(),
+            }
+        ).insert(ignore_permissions=True)
+
+    frappe.db.commit()
+    result = build_signed_licence(name)
+    result["success"] = True
+    return result
+
+
+@frappe.whitelist(allow_guest=True)
+def list_devices(activation_key):
+    _rate_limit()
+    name = _license_by_key(activation_key)
+    if not name:
+        return {"found": False, "devices": []}
+    return {"found": True, "devices": _devices(name)}
+
+
+@frappe.whitelist(allow_guest=True)
+def remove_device(activation_key, device_id):
+    _rate_limit()
+    name = _license_by_key(activation_key)
+    if not name:
+        return {"success": False, "error": "Invalid activation key"}
+
+    did = (device_id or "").strip()
+    existing = frappe.db.get_value(
+        "Shop Device", {"shop_license": name, "device_id": did}, "name"
+    )
+    if existing:
+        frappe.delete_doc("Shop Device", existing, ignore_permissions=True)
+        frappe.db.commit()
+    return {"success": True, "devices": _devices(name)}
