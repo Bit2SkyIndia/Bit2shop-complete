@@ -2,7 +2,7 @@ import frappe
 
 
 def override_help_menu(bootinfo):
-    """Replace default Frappe branding with EasyPOS."""
+    """Replace default Frappe branding with Bit2Shop."""
     # Override the navbar logo
     bootinfo.app_logo_url = "/assets/aidots_hospitality/images/easypos-logo.svg"
 
@@ -28,24 +28,24 @@ def override_help_menu(bootinfo):
         if label in frappe_labels:
             item.hidden = 1
 
-    # Add EasyPOS branded items
+    # Add Bit2Shop branded items
     easypos_items = [
         frappe._dict(
-            item_label="EasyPOS Documentation",
+            item_label="Bit2Shop Documentation",
             item_type="Route",
             route="https://docs.easypos.in",
             is_standard=0,
             hidden=0,
         ),
         frappe._dict(
-            item_label="EasyPOS Support",
+            item_label="Bit2Shop Support",
             item_type="Route",
             route="https://support.easypos.in",
             is_standard=0,
             hidden=0,
         ),
         frappe._dict(
-            item_label="About EasyPOS",
+            item_label="About Bit2Shop",
             item_type="Action",
             action="frappe.ui.misc.show_about()",
             is_standard=0,

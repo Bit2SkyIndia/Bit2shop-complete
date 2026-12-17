@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QR Codes — EasyPOS</title>
+<title>QR Codes — Bit2Shop</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root{ --bg:#FFF9F4; --surface:#FFFFFF; --hair:#EFE6DC; --ink:#241F1B; --ink2:#7C7169;
@@ -77,7 +77,7 @@
       opt.body=JSON.stringify(params||{}); }
     else { var qs=new URLSearchParams(params||{}).toString(); if(qs) url+='?'+qs; }
     var r = await fetch(url, opt);
-    if(r.status===403) throw new Error('Please log in to EasyPOS (open /app in this browser) first.');
+    if(r.status===403) throw new Error('Please log in to Bit2Shop (open /app in this browser) first.');
     if(!r.ok) throw new Error('HTTP '+r.status);
     var d = await r.json(); return d.message!==undefined ? d.message : d;
   }

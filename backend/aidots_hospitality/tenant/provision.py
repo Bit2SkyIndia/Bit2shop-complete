@@ -116,6 +116,8 @@ def provision_site(token, site, shop_name, business_name, phone, address,
         # shop's chosen password so they can log in.
         _run([BENCH_BIN, "--site", site, "set-admin-password", password],
              timeout=180)
+        _run([BENCH_BIN, "--site", site, "set-config", "is_shop_site", "1"],
+             timeout=120)
 
         # 3) Configure the shop on the new site (brand + details + clean data +
         # seed the chosen starter catalog).

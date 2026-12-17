@@ -1,5 +1,5 @@
 /* =========================================================================
-   app.js — EasyPOS QR ordering (redesigned to mockup). Vanilla JS, no build.
+   app.js — Bit2Shop QR ordering (redesigned to mockup). Vanilla JS, no build.
    ========================================================================= */
 (function () {
   'use strict';
@@ -417,7 +417,7 @@
     water:  { on: 'Water requested',  onSub: 'Tap to cancel',       off: 'Water',        offSub: 'Ask for a refill',  ask: 'Water is on the way 💧' }
   };
   async function service(type) {
-    if (type === 'wifi') { toast('Wi-Fi: EasyPOS-Guest · pass: welcome123 📶', '📶'); haptic(); return; }
+    if (type === 'wifi') { toast('Wi-Fi: Bit2Shop-Guest · pass: welcome123 📶', '📶'); haptic(); return; }
     const c = SVC[type];
     if (!c) { toast('Request sent', '✓'); try { await window.API.requestService(type); } catch (e) {} return; }
     st.svcOn[type] = !st.svcOn[type];

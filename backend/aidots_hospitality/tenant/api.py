@@ -828,9 +828,9 @@ def request_email_otp(email):
 
     code = "%06d" % random.randint(0, 999999)
 
-    subject = "Your EasyPOS verification code"
+    subject = "Your Bit2Shop verification code"
     message = (
-        "<p>Your EasyPOS email verification code is:</p>"
+        "<p>Your Bit2Shop email verification code is:</p>"
         "<p style='font-size:28px;font-weight:bold;letter-spacing:6px'>{0}</p>"
         "<p>This code expires in 10 minutes. If you did not request it, "
         "please ignore this email.</p>"

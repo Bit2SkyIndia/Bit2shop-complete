@@ -287,7 +287,7 @@ def send_email_notification(recipient, subject, message, restaurant_name=None, q
                 <p style="font-size: 16px; line-height: 1.6; color: #333;">{message}</p>
                 {tracking_html}
                 <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
-                <p style="font-size: 12px; color: #999;">Sent from EasyPOS Queue Management</p>
+                <p style="font-size: 12px; color: #999;">Sent from Bit2Shop Queue Management</p>
             </div>
             """,
             now=True

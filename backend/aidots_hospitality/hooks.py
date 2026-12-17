@@ -1,5 +1,5 @@
 app_name = "aidots_hospitality"
-app_title = "EasyPOS"
+app_title = "Bit2Shop"
 app_publisher = "AIDOTS / Bit2Sky India Pvt Ltd"
 app_description = "Complete Restaurant & Retail POS System for ERPNext v15"
 app_email = "info@aidots.com"
@@ -15,7 +15,7 @@ extend_bootinfo = "aidots_hospitality.branding.override_help_menu"
 # Email branding
 default_mail_footer = """
 <div style="padding:8px 0; text-align:center; font-size:12px; color:#64748b;">
-    Powered by <strong style="color:#2563EB;">EasyPOS</strong> | AIDOTS Hospitality
+    Powered by <strong style="color:#2563EB;">Bit2Shop</strong> | Bit2Sky India
 </div>
 """
 
@@ -48,7 +48,7 @@ add_to_apps_screen = [
 	{
 		"name": "aidots_hospitality",
 		"logo": "/assets/aidots_hospitality/images/easypos-favicon.svg",
-		"title": "EasyPOS",
+		"title": "Bit2Shop",
 		"route": "/app/pos-app-config",
 	}
 ]
@@ -236,7 +236,7 @@ scheduler_events = {
 
 # Request Events
 # ----------------
-# before_request = ["aidots_hospitality.utils.before_request"]
+before_request = ["aidots_hospitality.desk_guard.block_shop_desk"]
 # after_request = ["aidots_hospitality.utils.after_request"]
 
 # Job Events
