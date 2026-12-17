@@ -176,6 +176,13 @@ def provision_site(token, site, shop_name, business_name, phone, address,
                      site=site, url=url,
                      admin_user=owner_login)
 
+        try:
+            from aidots_hospitality.licensing.register import ensure_pending_license
+            ensure_pending_license(shop=site, owner_email=owner_login,
+                                   shop_name=shop_name)
+        except Exception:
+            frappe.log_error(frappe.get_traceback(), "shop license create")
+
         # Warm the fresh site so the owner's FIRST open isn't a cold start (the
         # web workers were just restarted above). Runs AFTER 'ready' is written,
         # so it never delays the status the app polls. Best-effort.

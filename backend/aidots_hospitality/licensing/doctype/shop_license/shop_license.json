@@ -78,7 +78,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "active\nexpired\nsuspended\ndemo\ntrial"
+   "options": "pending\nactive\nexpired\nsuspended\ndemo\ntrial"
   },
   {
    "fieldname": "section_break_dates",

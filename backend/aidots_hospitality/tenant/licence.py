@@ -1,6 +1,7 @@
 import frappe
-from frappe.utils import now_datetime, nowdate, getdate, cint
+from frappe.utils import now_datetime, nowdate, getdate, add_days, cint
 from aidots_hospitality.licensing import signing
+from aidots_hospitality.licensing.register import licensing_setting
 
 RATE_WINDOW_SEC = 60
 RATE_MAX = 30
@@ -73,8 +74,26 @@ def get_licence(identifier, activation_key=None):
     return result
 
 
+def _start_trial(license_name):
+    days = cint(licensing_setting("free_trial_days", 10)) or 10
+    today = getdate(nowdate())
+    frappe.db.set_value(
+        "Shop License",
+        license_name,
+        {
+            "status": "trial",
+            "start_date": today,
+            "expiry_date": add_days(today, days),
+        },
+        update_modified=False,
+    )
+
+
 def _enforcement_on():
-    return bool(frappe.conf.get("enforce_licence"))
+    value = licensing_setting("enforce_licence", None)
+    if value is None:
+        return bool(frappe.conf.get("enforce_licence"))
+    return bool(value)
 
 
 def _resolve_license_for_request(shop=None):
@@ -119,6 +138,16 @@ def check_shop_active(shop=None):
             "expiry": expiry_str,
             "message": "This shop is suspended. Please contact support.",
         }
+
+    if lic.status == "pending":
+        if bool(licensing_setting("require_activation_code", 1)):
+            return {
+                "active": False,
+                "state": "pending",
+                "expiry": expiry_str,
+                "message": "Enter your activation code to start billing.",
+            }
+        return {"active": True, "state": "pending", "expiry": expiry_str, "message": ""}
 
     if not lic.expiry_date:
         return {"active": True, "state": "active", "expiry": None, "message": ""}
@@ -183,8 +212,12 @@ def activate(activation_key, device_id, device_name=None):
     if not name:
         return {"success": False, "error": "Invalid activation key"}
 
-    if frappe.db.get_value("Shop License", name, "status") == "suspended":
+    status = frappe.db.get_value("Shop License", name, "status")
+    if status == "suspended":
         return {"success": False, "error": "This shop is suspended. Please contact support."}
+
+    if status == "pending":
+        _start_trial(name)
 
     existing = frappe.db.get_value(
         "Shop Device", {"shop_license": name, "device_id": did}, "name"

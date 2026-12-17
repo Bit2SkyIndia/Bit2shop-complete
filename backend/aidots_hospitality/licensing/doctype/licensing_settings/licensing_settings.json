@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 10:00:00",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "engine": "InnoDB",
+ "field_order": [
+  "enforce_licence",
+  "require_activation_code",
+  "column_break_main",
+  "free_trial_days",
+  "section_break_help",
+  "help"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "description": "Master switch. When off, nothing is blocked.",
+   "fieldname": "enforce_licence",
+   "fieldtype": "Check",
+   "label": "Enforce Licence"
+  },
+  {
+   "default": "1",
+   "description": "New shops stay locked until the owner enters the activation code you share.",
+   "fieldname": "require_activation_code",
+   "fieldtype": "Check",
+   "label": "Require Activation Code"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "10",
+   "description": "Free days a shop gets when it enters its activation code.",
+   "fieldname": "free_trial_days",
+   "fieldtype": "Int",
+   "label": "Free Trial Days"
+  },
+  {
+   "fieldname": "section_break_help",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "help",
+   "fieldtype": "Small Text",
+   "label": "Notes",
+   "read_only": 1,
+   "default": "Turn Enforce Licence ON only after testing on staging. Changing Free Trial Days applies to shops activated after the change."
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-17 10:00:00",
+ "modified_by": "Administrator",
+ "module": "Licensing",
+ "name": "Licensing Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
