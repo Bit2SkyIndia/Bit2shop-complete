@@ -336,6 +336,9 @@ def sync_order(
 ):
     """Sync order items with POS Invoice"""
 
+    from aidots_hospitality.tenant.licence import enforce_shop_active
+    enforce_shop_active()
+
     items = json.loads(items) if isinstance(items, str) else items
     # base_items = the item list the CALLER had loaded (its baseline). Optional:
     # when absent, this function behaves exactly as before. When present, it lets
@@ -735,6 +738,8 @@ def _collect_credit_payment(invoice, payments):
 def make_payment(invoice, payments, additional_discount=None, tip_amount=None):
     """Submit invoice with payment"""
     _require_billing_role()
+    from aidots_hospitality.tenant.licence import enforce_shop_active
+    enforce_shop_active()
     payments = json.loads(payments) if isinstance(payments, str) else payments
 
     # A udhari / credit order is a submitted Sales Invoice, not a POS Invoice;

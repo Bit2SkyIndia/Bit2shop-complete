@@ -1,0 +1,88 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-17 10:00:00",
+ "default_view": "List",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "shop_license",
+  "shop",
+  "column_break_head",
+  "device_name",
+  "device_id",
+  "section_break_seen",
+  "last_seen"
+ ],
+ "fields": [
+  {
+   "fieldname": "shop_license",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Shop License",
+   "options": "Shop License",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "shop_license.shop",
+   "fieldname": "shop",
+   "fieldtype": "Data",
+   "label": "Shop",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "device_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Device Name"
+  },
+  {
+   "fieldname": "device_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Device ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_seen",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "last_seen",
+   "fieldtype": "Datetime",
+   "label": "Last Seen"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-17 10:00:00",
+ "modified_by": "Administrator",
+ "module": "Licensing",
+ "name": "Shop Device",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
