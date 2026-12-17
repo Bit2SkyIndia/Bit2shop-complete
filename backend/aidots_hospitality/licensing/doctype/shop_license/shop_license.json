@@ -150,7 +150,13 @@
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [],
+ "links": [
+  {
+   "group": "Devices",
+   "link_doctype": "Shop Device",
+   "link_fieldname": "shop_license"
+  }
+ ],
  "modified": "2026-12-17 10:00:00",
  "modified_by": "Administrator",
  "module": "Licensing",
