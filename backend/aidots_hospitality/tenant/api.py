@@ -147,11 +147,31 @@ def resolve_shop(identifier=None):
             or (want_code and want_code == code)
         )
         if matched:
-            return {
+            resp = {
                 "url": s.get("url") or ("https://" + (s.get("site") or "")),
                 "shop_name": s.get("shop_name") or "",
                 "login": email,
             }
+            # Attach the shop's signed licence (if one exists) so the very first
+            # sign-in already has it and the app can show the correct banner /
+            # work offline. Fail-soft on EVERY path: licensing is optional and
+            # must never block or slow a login. On a non-coordinator site (no
+            # private signing key) build_signed_licence throws -> we just omit
+            # the licence and the app syncs it later via get_licence.
+            try:
+                from aidots_hospitality.tenant import licence as _licence
+                lic_name = frappe.db.get_value(
+                    "Shop License", {"owner_email": email}, "name"
+                ) or frappe.db.get_value(
+                    "Shop License",
+                    {"shop": (s.get("shop_name") or "").strip().lower()},
+                    "name",
+                )
+                if lic_name:
+                    resp["licence"] = _licence.build_signed_licence(lic_name)
+            except Exception:
+                frappe.clear_last_message()
+            return resp
     frappe.throw(
         "No shop found for that phone, email or code. Please check it, or contact support.")
 
