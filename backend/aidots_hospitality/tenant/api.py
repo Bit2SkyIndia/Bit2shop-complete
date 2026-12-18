@@ -41,6 +41,30 @@ def _slug(name):
     return s or "shop"
 
 
+def _email_owns_shop(email):
+    want = (email or "").strip().lower()
+    if not want:
+        return False
+    d = _status_dir()
+    try:
+        names = os.listdir(d)
+    except Exception:
+        return False
+    for fn in names:
+        if not fn.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(d, fn)) as f:
+                s = json.load(f)
+        except Exception:
+            continue
+        if s.get("status") == "failed":
+            continue
+        if (s.get("admin_user") or "").strip().lower() == want:
+            return True
+    return False
+
+
 @frappe.whitelist(allow_guest=True)
 def register_shop(shop_name, business_name, phone, address,
                   password, email=None, gst=None, business_type=None,
@@ -53,6 +77,11 @@ def register_shop(shop_name, business_name, phone, address,
     business_name = (business_name or shop_name).strip()
     if not (shop_name and password and phone and address):
         frappe.throw("Shop name, phone, address and password are required.")
+
+    if _email_owns_shop(email):
+        frappe.throw(
+            "This email already runs a shop on Bit2Shop. "
+            "Please sign in instead, or register with a different email.")
 
     # Both Retail AND Restaurant shops get their OWN independent Frappe site
     # (separate subdomain) — the restaurant path just provisions restaurant data
