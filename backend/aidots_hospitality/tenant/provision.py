@@ -173,7 +173,7 @@ def provision_site(token, site, shop_name, business_name, phone, address,
         write_status(token, status="ready",
                      message="Your shop is ready",
                      site=site, url=url,
-                     admin_user=owner_login)
+                     admin_user=owner_login, phone=(phone or "").strip())
 
         try:
             from aidots_hospitality.licensing.register import ensure_pending_license
