@@ -155,6 +155,7 @@ def get_tables(room=None, restaurant=None, branch=None):
             if ot:
                 # Sum of ALL open sections = the table's total outstanding.
                 table["grand_total"] = ot["total"]
+                table["open_sections"] = len(ot["invs"])
                 if ot["creation"]:
                     table["occupied_since"] = str(ot["creation"])
                 table["items_count"] = int(
@@ -162,6 +163,7 @@ def get_tables(room=None, restaurant=None, branch=None):
             else:
                 # Occupied (un-served KOT) but the bill is already settled → no due.
                 table["grand_total"] = 0
+                table["open_sections"] = 0
                 table["items_count"] = 0
 
             table["kot_pending"] = kt.get("kot_pending", 0) if kt else 0
