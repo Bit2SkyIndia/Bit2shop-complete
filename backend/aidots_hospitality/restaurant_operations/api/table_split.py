@@ -1,13 +1,13 @@
 import frappe
 
 
-def _ensure_section_field():
-    if frappe.db.has_column("POS Invoice", "custom_section"):
+def _ensure_split_field():
+    if frappe.db.has_column("POS Invoice", "custom_split_group"):
         return
     try:
         from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
         create_custom_fields({"POS Invoice": [
-            {"fieldname": "custom_section", "label": "Section",
+            {"fieldname": "custom_split_group", "label": "Split Group",
              "fieldtype": "Data", "insert_after": "custom_restaurant_table"},
         ]}, ignore_validate=True)
         frappe.db.commit()
@@ -16,22 +16,22 @@ def _ensure_section_field():
 
 
 @frappe.whitelist()
-def allow_table_sections():
-    return {"enabled": (frappe.db.get_default("pos_allow_table_sections") or "") == "1"}
+def allow_table_split():
+    return {"enabled": (frappe.db.get_default("pos_allow_table_split") or "") == "1"}
 
 
 @frappe.whitelist()
-def set_allow_table_sections(on=1):
+def set_allow_table_split(on=1):
     val = "1" if str(on).strip().lower() in ("1", "true", "yes", "on") else "0"
-    frappe.db.set_default("pos_allow_table_sections", val)
+    frappe.db.set_default("pos_allow_table_split", val)
     return {"enabled": val == "1"}
 
 
 @frappe.whitelist()
-def open_section(table, section_name, pos_profile=None, order_type="Dine In"):
-    if not table or not section_name:
-        frappe.throw("Table and section name are required.")
-    _ensure_section_field()
+def open_split(table, split_name, pos_profile=None, order_type="Dine In"):
+    if not table or not split_name:
+        frappe.throw("Table and split name are required.")
+    _ensure_split_field()
     table_doc = frappe.get_doc("Restaurant Table", table)
     restaurant = table_doc.restaurant
     restaurant_doc = frappe.get_doc("Restaurant", restaurant)
@@ -43,7 +43,7 @@ def open_section(table, section_name, pos_profile=None, order_type="Dine In"):
     inv.custom_restaurant_table = table
     inv.custom_restaurant_room = table_doc.restaurant_room
     inv.custom_order_type = order_type or "Dine In"
-    inv.custom_section = section_name
+    inv.custom_split_group = split_name
     if restaurant_doc.default_tax_template:
         inv.taxes_and_charges = restaurant_doc.default_tax_template
 
@@ -63,25 +63,25 @@ def open_section(table, section_name, pos_profile=None, order_type="Dine In"):
 
     inv.insert(ignore_permissions=True)
     frappe.db.commit()
-    return {"invoice": inv.name, "section": section_name}
+    return {"invoice": inv.name, "split": split_name}
 
 
 @frappe.whitelist()
-def get_table_sections(table):
+def get_table_splits(table):
     if not table:
-        return {"sections": []}
-    _ensure_section_field()
+        return {"splits": []}
+    _ensure_split_field()
     rows = frappe.get_all(
         "POS Invoice",
         filters={"custom_restaurant_table": table, "docstatus": 0},
-        fields=["name", "custom_section", "grand_total"],
+        fields=["name", "custom_split_group", "grand_total"],
         order_by="creation asc",
     )
-    sections = []
+    splits = []
     for r in rows:
-        sections.append({
+        splits.append({
             "invoice": r.name,
-            "section": r.get("custom_section") or "",
+            "split": r.get("custom_split_group") or "",
             "total": r.get("grand_total") or 0,
         })
-    return {"sections": sections}
+    return {"splits": splits}
