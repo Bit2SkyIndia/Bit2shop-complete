@@ -42,20 +42,39 @@ def get_tables(room=None, restaurant=None, branch=None):
         order_by="name asc"
     )
 
-    # Which invoices are still OPEN (unpaid draft, docstatus=0)? A paid/cancelled
-    # invoice is not "open" -- but the table may still be OCCUPIED via its KOT.
-    invoice_names = [t.current_invoice for t in tables if t.current_invoice]
+    # OPEN (docstatus 0) invoices for these tables. A split table has SEVERAL
+    # open section invoices, not just current_invoice, so sum per table and point
+    # current_invoice at the first open section. A paid/cancelled invoice is not
+    # "open" -- but the table may still be OCCUPIED via its KOT.
+    table_names = [t.name for t in tables]
+    open_by_table = {}
     open_invoices = set()
-    if invoice_names:
-        open_invoices = set(frappe.get_all(
-            "POS Invoice", filters={"name": ["in", invoice_names], "docstatus": 0},
-            pluck="name"))
+    qty_by_inv = {}
+    if table_names:
+        _orows = frappe.get_all(
+            "POS Invoice",
+            filters={"custom_restaurant_table": ["in", table_names], "docstatus": 0},
+            fields=["name", "custom_restaurant_table", "grand_total", "creation"],
+            order_by="creation asc")
+        for r in _orows:
+            open_invoices.add(r.name)
+            d = open_by_table.setdefault(r.custom_restaurant_table,
+                {"total": 0, "invs": [], "creation": None})
+            d["total"] += (r.grand_total or 0)
+            d["invs"].append(r.name)
+            if d["creation"] is None:
+                d["creation"] = r.creation
+        if open_invoices:
+            for q in frappe.db.sql(
+                "SELECT parent, SUM(qty) AS qty FROM `tabPOS Invoice Item` "
+                "WHERE parent IN %(n)s GROUP BY parent",
+                {"n": list(open_invoices)}, as_dict=True):
+                qty_by_inv[q.parent] = q.qty
 
     # Un-served KOTs grouped BY TABLE -- independent of current_invoice, which
     # payment can clear. A table with any un-served ticket stays OCCUPIED even
     # after the bill is paid: the guest is seated waiting for the food. The table
     # frees only once the food is Served (no un-served KOT left).
-    table_names = [t.name for t in tables]
     kot_by_table = {}
     if table_names:
         kot_rows = frappe.db.sql("""
@@ -111,32 +130,35 @@ def get_tables(room=None, restaurant=None, branch=None):
         kt = kot_by_table.get(table.name)
         has_unserved_kot = bool(kt) and (
             kt["kot_pending"] + kt["kot_preparing"] + kt["kot_ready"]) > 0
-        has_open_order = bool(table.current_invoice) and table.current_invoice in open_invoices
+        ot = open_by_table.get(table.name)
+        has_open_order = bool(ot)
 
         if has_open_order or has_unserved_kot:
-            # OCCUPIED. The table's BILL is only an OPEN DRAFT invoice. A PAID
-            # invoice means the bill was already settled (food may still be
-            # cooking): the table stays occupied but has NO outstanding bill, so a
-            # paid invoice is never reported as billable — reporting it showed a
-            # paid amount as "due" and let "add items" re-bill already-paid items.
-            inv_id = table.current_invoice if (table.current_invoice in open_invoices) else None
-            if not inv_id and kt:
-                kot_inv = kt.get("invoice")
-                if kot_inv in open_invoices:
-                    inv_id = kot_inv
+            # OCCUPIED. The table's BILL is its OPEN DRAFT invoices. A PAID
+            # invoice means that section's bill was already settled (food may
+            # still be cooking): it is never reported as billable — reporting it
+            # showed a paid amount as "due" and let "add items" re-bill paid items.
+            if ot:
+                # Point at the FIRST open section so opening the table never lands
+                # on an already-paid one.
+                inv_id = ot["invs"][0]
+            else:
+                inv_id = None
+                if kt:
+                    kot_inv = kt.get("invoice")
+                    if kot_inv in open_invoices:
+                        inv_id = kot_inv
 
             table["status"] = "Occupied"
             table["current_invoice"] = inv_id
 
-            if inv_id:
-                invoice = frappe.db.get_value(
-                    "POS Invoice", inv_id, ["grand_total", "creation"], as_dict=True)
-                if invoice:
-                    table["grand_total"] = invoice.grand_total
-                    if invoice.get("creation"):
-                        table["occupied_since"] = str(invoice.creation)
-                    table["items_count"] = int(frappe.db.get_value(
-                        "POS Invoice Item", {"parent": inv_id}, "sum(qty)") or 0)
+            if ot:
+                # Sum of ALL open sections = the table's total outstanding.
+                table["grand_total"] = ot["total"]
+                if ot["creation"]:
+                    table["occupied_since"] = str(ot["creation"])
+                table["items_count"] = int(
+                    sum(qty_by_inv.get(n, 0) for n in ot["invs"]))
             else:
                 # Occupied (un-served KOT) but the bill is already settled → no due.
                 table["grand_total"] = 0
