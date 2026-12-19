@@ -926,8 +926,13 @@ def request_email_otp(email):
         "<p>This code expires in 10 minutes. If you did not request it, "
         "please ignore this email.</p>"
     ).format(code)
+    # Send AS "Bit2Shop" so the activation email never shows the old EasyPOS
+    # name. Reuse the configured outgoing address; only the display name changes.
+    out_email = frappe.db.get_value("Email Account", {"default_outgoing": 1}, "email_id")
+    sender = "Bit2Shop <{0}>".format(out_email) if out_email else None
     try:
-        frappe.sendmail(recipients=[email], subject=subject, message=message, now=True)
+        frappe.sendmail(recipients=[email], sender=sender, subject=subject,
+                        message=message, now=True)
     except Exception:
         # Email isn't configured (no outgoing Email Account) or SMTP failed.
         # Don't set the resend cooldown for a code that never went out — give a
