@@ -56,7 +56,7 @@
       <span>{{ data.date }}{% if data.time %} · {{ data.time }}{% endif %}</span>
     </div>
     <div class="body">
-      {% for it in data.items %}
+      {% for it in data['items'] %}
       <div class="row">
         <span class="nm">{{ it.item_name }} <span class="q">× {{ it.qty|int }}</span></span>
         <span>₹{{ "%.2f"|format(it.amount) }}</span>
