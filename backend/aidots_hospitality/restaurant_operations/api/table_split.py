@@ -62,8 +62,9 @@ def open_split(table, split_name, pos_profile=None, order_type="Dine In"):
         inv.company = (frappe.defaults.get_user_default("company")
                        or frappe.db.get_single_value("Global Defaults", "default_company"))
 
-    inv.flags.ignore_validate = True
-    inv.insert(ignore_permissions=True, ignore_mandatory=True)
+    inv.set_missing_values()
+    inv.calculate_taxes_and_totals()
+    inv.insert(ignore_permissions=True)
     frappe.db.commit()
     return {"invoice": inv.name, "split": split_name}
 
