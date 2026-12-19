@@ -55,7 +55,8 @@ def get_receipt_link(invoice):
 def get_receipt_payload(token):
     if not token:
         return None
-    _ensure_receipt_fields()
+    if not frappe.db.has_column("POS Invoice", "custom_receipt_token"):
+        return None
     name = frappe.db.get_value("POS Invoice", {"custom_receipt_token": token}, "name")
     if not name:
         return None
@@ -81,11 +82,10 @@ def get_receipt_payload(token):
     rest = inv.get("custom_restaurant")
     shop = {}
     if rest:
-        shop = frappe.db.get_value(
-            "Restaurant", rest,
-            ["address_line_1", "phone", "gstin", "tax_id",
-             "custom_google_review_url"],
-            as_dict=True) or {}
+        cols = ["address_line_1", "phone", "gstin", "tax_id"]
+        if frappe.db.has_column("Restaurant", "custom_google_review_url"):
+            cols.append("custom_google_review_url")
+        shop = frappe.db.get_value("Restaurant", rest, cols, as_dict=True) or {}
 
     posting_time = str(inv.posting_time) if inv.posting_time else ""
     return {
