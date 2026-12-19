@@ -151,7 +151,7 @@ def get_order_type_settings(order_type):
 
 
 @frappe.whitelist()
-def get_order_invoice(table=None, invoice_no=None, order_type=None, pos_profile=None):
+def get_order_invoice(table=None, invoice_no=None, order_type=None, pos_profile=None, section=None):
     """Get or create POS Invoice for an order"""
 
     # Handle null/None string values
@@ -161,6 +161,11 @@ def get_order_invoice(table=None, invoice_no=None, order_type=None, pos_profile=
         invoice_no = None
     if pos_profile in [None, "", "null", "None", "undefined"]:
         pos_profile = None
+    if section in [None, "", "null", "None", "undefined"]:
+        section = None
+    if section:
+        from aidots_hospitality.restaurant_operations.api.table_split import _ensure_split_field
+        _ensure_split_field()
 
     if table:
         # Get existing invoice for table
@@ -168,6 +173,12 @@ def get_order_invoice(table=None, invoice_no=None, order_type=None, pos_profile=
             invoice_name = frappe.get_value(
                 "POS Invoice",
                 {"custom_restaurant_table": table, "docstatus": 0, "name": invoice_no}
+            )
+        elif section:
+            invoice_name = frappe.get_value(
+                "POS Invoice",
+                {"custom_restaurant_table": table, "docstatus": 0,
+                 "custom_split_group": section}
             )
         else:
             invoice_name = frappe.get_value(
@@ -200,6 +211,8 @@ def get_order_invoice(table=None, invoice_no=None, order_type=None, pos_profile=
             invoice.custom_restaurant = restaurant
             invoice.custom_restaurant_table = table
             invoice.custom_restaurant_room = room
+            if section:
+                invoice.custom_split_group = section
 
             # Set order type
             if table_doc.is_take_away:
@@ -332,7 +345,8 @@ def sync_order(
     delivery_address=None,
     client_ref=None,
     skip_kot=0,
-    base_items=None
+    base_items=None,
+    section=None
 ):
     """Sync order items with POS Invoice"""
 
@@ -360,6 +374,8 @@ def sync_order(
         invoice = None
     if client_ref in [None, "", "null", "None", "undefined"]:
         client_ref = None
+    if section in [None, "", "null", "None", "undefined"]:
+        section = None
 
     # Idempotency: a retry of the SAME client order must reuse its invoice,
     # never create a duplicate (handles the timeout-after-commit race where the
@@ -375,7 +391,7 @@ def sync_order(
         pos_profile = frappe.db.get_value("POS Profile User", {"user": frappe.session.user}, "parent")
 
     # Get or create invoice
-    invoice_doc = get_order_invoice(table, invoice, order_type, pos_profile)
+    invoice_doc = get_order_invoice(table, invoice, order_type, pos_profile, section)
 
     # Stamp the client ref so a later retry is recognised as the same order.
     if client_ref and not invoice_doc.get("po_no"):
