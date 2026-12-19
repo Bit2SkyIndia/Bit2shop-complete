@@ -721,6 +721,57 @@ def _svc_clear(table_name, like):
         frappe.db.set_value("Notification Log", n, "read", 1)
 
 @frappe.whitelist(allow_guest=True)
+def get_web_bill(token=None):
+    """Running bill for the table behind this web QR: every OPEN (unpaid)
+    invoice's items summed into one list, with the shop UPI id so the order
+    site can show the bill and the pay buttons. Covers items added by the
+    customer, a waiter, or the counter, since all land on the table invoice.
+    Staff still settle the payment on the POS (no auto-confirm here)."""
+    row = _resolve_table(token, require_enabled=False)
+    frappe.set_user(_service_user())
+    table = row.get("name")
+    rest = row.get("restaurant")
+    invs = frappe.get_all(
+        "POS Invoice",
+        filters={"custom_restaurant_table": table, "docstatus": 0},
+        fields=["name", "grand_total", "pos_profile"],
+        order_by="creation asc",
+    )
+    items = []
+    total = 0.0
+    bill_no = None
+    pos_profile = None
+    for iv in invs:
+        bill_no = bill_no or iv.name
+        pos_profile = pos_profile or iv.pos_profile
+        total += iv.grand_total or 0
+        doc = frappe.get_doc("POS Invoice", iv.name)
+        for it in doc.items:
+            items.append({
+                "item_name": it.item_name,
+                "qty": it.qty,
+                "rate": it.rate,
+                "amount": it.amount,
+            })
+    upi_id = ""
+    if rest and frappe.db.has_column("Restaurant", "custom_upi_id"):
+        upi_id = frappe.db.get_value("Restaurant", rest, "custom_upi_id") or ""
+    if not upi_id and pos_profile and frappe.db.has_column("POS Profile", "custom_upi_id"):
+        upi_id = frappe.db.get_value("POS Profile", pos_profile, "custom_upi_id") or ""
+    return {
+        "ok": True,
+        "empty": len(items) == 0,
+        "table": table,
+        "bill_no": bill_no or "",
+        "shop_name": rest or "",
+        "items": items,
+        "total": total,
+        "upi_id": upi_id,
+        "paid": False,
+    }
+
+
+@frappe.whitelist(allow_guest=True)
 def request_service(token=None, type=None):
     table = _resolve_table(token, require_enabled=False)
     tname = table.get("name")

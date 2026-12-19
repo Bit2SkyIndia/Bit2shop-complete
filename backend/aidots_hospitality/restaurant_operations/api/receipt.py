@@ -85,10 +85,12 @@ def get_receipt_payload(token):
         cols = ["address_line_1", "phone", "gstin", "tax_id"]
         if frappe.db.has_column("Restaurant", "custom_google_review_url"):
             cols.append("custom_google_review_url")
+        if frappe.db.has_column("Restaurant", "custom_upi_id"):
+            cols.append("custom_upi_id")
         shop = frappe.db.get_value("Restaurant", rest, cols, as_dict=True) or {}
 
-    upi_id = ""
-    if inv.get("pos_profile") and frappe.db.has_column("POS Profile", "custom_upi_id"):
+    upi_id = (shop.get("custom_upi_id") or "").strip()
+    if not upi_id and inv.get("pos_profile") and frappe.db.has_column("POS Profile", "custom_upi_id"):
         upi_id = frappe.db.get_value("POS Profile", inv.pos_profile, "custom_upi_id") or ""
 
     posting_time = str(inv.posting_time) if inv.posting_time else ""

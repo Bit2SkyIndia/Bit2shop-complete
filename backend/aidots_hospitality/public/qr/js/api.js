@@ -133,6 +133,20 @@
       }
       await wait(400);
       return { ok: true, goGoogle: rating >= 4, url: cfg().restaurant.googleReviewUrl };
+    },
+
+    /* ---- 6. VIEW BILL — bridge: get_web_bill(token) ---- */
+    async getBill() {
+      if (cfg().live) {
+        try { return await call('get_web_bill', { token: cfg().token }, 'GET'); }
+        catch (e) { return { ok: false }; }
+      }
+      await wait(400);
+      let rec; try { rec = JSON.parse(localStorage.getItem('easypos_web_order_' + cfg().token) || 'null'); } catch (e) { rec = null; }
+      const items = (rec && rec.items || []).map((it) => ({ item_name: it.name, qty: it.qty, rate: 0, amount: 0 }));
+      return { ok: true, empty: items.length === 0, table: cfg().restaurant.tableLabel,
+        bill_no: (rec && rec.id) || '', shop_name: cfg().restaurant.restaurantName,
+        items: items, total: (rec && rec.total) || 0, upi_id: 'demo@upi', paid: false };
     }
   };
 

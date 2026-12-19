@@ -771,6 +771,13 @@ def get_shop_upi():
             upi = frappe.db.get_value("Restaurant", r, "custom_upi_id") or ""
     except Exception:
         pass
+    if not upi and frappe.db.has_column("Restaurant", "custom_upi_id"):
+        try:
+            rests = frappe.get_all("Restaurant", pluck="name", limit=2)
+            if len(rests) == 1:
+                upi = frappe.db.get_value("Restaurant", rests[0], "custom_upi_id") or ""
+        except Exception:
+            pass
     if not upi:
         prof = _pos_profile_for_user()
         if prof and frappe.db.has_column("POS Profile", "custom_upi_id"):

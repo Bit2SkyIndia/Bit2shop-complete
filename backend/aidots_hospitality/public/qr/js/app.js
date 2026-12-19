@@ -253,6 +253,33 @@
     renderSheet(); $('#scrim').classList.add('show'); $('#sheet').classList.add('show');
   }
   function closeSheet() { $('#scrim').classList.remove('show'); $('#sheet').classList.remove('show'); st.sheetItem = null; }
+  function escH(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  async function openBill() {
+    $('#sheet-body').innerHTML = '<div style="padding:30px 0;text-align:center;color:var(--ink2)">Loading your bill…</div>';
+    $('#sheet-foot').innerHTML = '';
+    $('#scrim').classList.add('show'); $('#sheet').classList.add('show'); st.sheetItem = null;
+    let b; try { b = await window.API.getBill(); } catch (e) { b = null; }
+    if (!b || !b.ok) { $('#sheet-body').innerHTML = '<div style="padding:26px 0;text-align:center;color:var(--ink2)">Couldn’t load the bill. Please try again.</div>'; return; }
+    if (b.empty) { $('#sheet-body').innerHTML = '<div style="padding:26px 2px;text-align:center"><div style="font-size:34px">🧾</div><div style="margin-top:8px;font-weight:700">No running bill yet</div><div style="color:var(--ink2);margin-top:4px">Place an order and it will show up here.</div></div>'; $('#sheet-foot').innerHTML = ''; return; }
+    const rows = b.items.map(it => '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #eee"><span>' + escH(it.item_name) + (it.qty > 1 ? ' <span style="color:var(--ink2)">× ' + it.qty + '</span>' : '') + '</span><span style="font-variant-numeric:tabular-nums;font-weight:600">' + money(it.amount) + '</span></div>').join('');
+    $('#sheet-body').innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><b style="font-size:17px">Your bill</b><span style="color:var(--ink2);font-size:13px">' + escH(b.table) + '</span></div>' +
+      rows +
+      '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:17px"><b>Total</b><b style="color:var(--brand)">' + money(b.total) + '</b></div>' +
+      '<div style="color:var(--ink2);font-size:12px;margin-top:8px">Pay with any UPI app below. Staff will confirm your payment.</div>';
+    if (b.upi_id) {
+      const q = 'pa=' + encodeURIComponent(b.upi_id) + '&am=' + Number(b.total || 0).toFixed(2) + '&cu=INR&pn=' + encodeURIComponent(b.shop_name || 'Shop') + '&tn=' + encodeURIComponent('Bill ' + (b.bill_no || ''));
+      const bs = 'display:block;text-align:center;padding:13px;border-radius:12px;margin-top:9px;font-weight:700;text-decoration:none;';
+      $('#sheet-foot').innerHTML =
+        '<a style="' + bs + 'background:#5F259F;color:#fff" href="phonepe://pay?' + q + '">Pay by PhonePe</a>' +
+        '<a style="' + bs + 'background:#2D7FF9;color:#fff" href="tez://upi/pay?' + q + '">Pay by Google Pay</a>' +
+        '<a style="' + bs + 'background:#012B72;color:#fff" href="paytmmp://pay?' + q + '">Pay by Paytm</a>' +
+        '<a style="' + bs + 'background:#fff;color:#111;border:1.5px solid #ddd" href="upi://pay?' + q + '">Pay by any UPI app</a>';
+    } else {
+      $('#sheet-foot').innerHTML = '<div style="color:var(--ink2);font-size:13px;text-align:center;padding:6px">Please pay at the counter.</div>';
+    }
+  }
+  window.openBill = openBill;
   function sUnit() { const i = st.sheetItem, s = st.sheetSel; return (s.variant ? s.variant.price : i.price) + s.addOns.reduce((a, x) => a + x.price, 0); }
   function renderSheet() {
     const i = st.sheetItem, s = st.sheetSel; let b = '';
@@ -376,7 +403,8 @@
       steps +
       orderItemsHtml(o.items) +
       '<div class="st-sum"><span>' + (nItems ? nItems + ' items' : 'Your order') + '</span><span>' + totTxt + '</span></div>' +
-      '<div class="st-actions"><button class="btn ghost" id="st-add">＋ Add more items</button><div class="st-split"><button class="btn soft" id="st-bill">🧾 Request bill</button><button class="btn soft" id="st-waiter">🔔 Call waiter</button></div></div>';
+      '<div class="st-actions"><button class="btn" id="st-viewbill" style="background:var(--brand);color:#fff">💳 View bill & pay</button><button class="btn ghost" id="st-add">＋ Add more items</button><div class="st-split"><button class="btn soft" id="st-bill">🧾 Request bill</button><button class="btn soft" id="st-waiter">🔔 Call waiter</button></div></div>';
+    const vb = $('#st-viewbill'); if (vb) vb.onclick = openBill;
     const a = $('#st-add'); if (a) a.onclick = () => { stopPoll(); show('s-menu'); };
     const b = $('#st-bill'); if (b) b.onclick = () => service('bill');
     const w = $('#st-waiter'); if (w) w.onclick = () => service('waiter');
@@ -442,7 +470,7 @@
     $('#cartbar-inner').onclick = () => { renderCart(); show('s-cart'); };
     $('#scrim').onclick = closeSheet;
     $('#pop-seeall').onclick = () => show('s-menu');
-    $$('.need').forEach(n => n.onclick = () => service(n.dataset.service));
+    $$('.need').forEach(n => n.onclick = () => { if (n.dataset.action === 'viewbill') openBill(); else service(n.dataset.service); });
     $('#veg-sw').onclick = function () { st.vegOnly = !st.vegOnly; this.classList.toggle('on', st.vegOnly); renderMenu(); };
     $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; st.course = t.dataset.course; st.search = ''; $('#search').value = ''; renderTabs(); renderMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#search').addEventListener('input', e => { st.search = e.target.value.trim(); renderMenu(); });
