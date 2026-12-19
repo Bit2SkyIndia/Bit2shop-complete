@@ -242,7 +242,7 @@
     const n = count(), d = $('#cart-dot');
     if (n) { d.textContent = n; d.classList.remove('hide'); } else d.classList.add('hide');
     $('#cb-count').textContent = n + (n === 1 ? ' item' : ' items'); $('#cb-total').textContent = money(subtotal());
-    const bar = $('#cartbar'); (n > 0 && $('#s-menu').classList.contains('active')) ? bar.classList.add('show') : bar.classList.remove('show');
+    const bar = $('#cartbar'); const onShop = $('#s-menu').classList.contains('active') || $('#s-home').classList.contains('active'); (n > 0 && onShop) ? bar.classList.add('show') : bar.classList.remove('show');
   }
 
   /* ---------- item sheet ---------- */
@@ -259,24 +259,28 @@
     $('#sheet-foot').innerHTML = '';
     $('#scrim').classList.add('show'); $('#sheet').classList.add('show'); st.sheetItem = null;
     let b; try { b = await window.API.getBill(); } catch (e) { b = null; }
-    if (!b || !b.ok) { $('#sheet-body').innerHTML = '<div style="padding:26px 0;text-align:center;color:var(--ink2)">Couldn’t load the bill. Please try again.</div>'; return; }
-    if (b.empty) { $('#sheet-body').innerHTML = '<div style="padding:26px 2px;text-align:center"><div style="font-size:34px">🧾</div><div style="margin-top:8px;font-weight:700">No running bill yet</div><div style="color:var(--ink2);margin-top:4px">Place an order and it will show up here.</div></div>'; $('#sheet-foot').innerHTML = ''; return; }
-    const rows = b.items.map(it => '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #eee"><span>' + escH(it.item_name) + (it.qty > 1 ? ' <span style="color:var(--ink2)">× ' + it.qty + '</span>' : '') + '</span><span style="font-variant-numeric:tabular-nums;font-weight:600">' + money(it.amount) + '</span></div>').join('');
+    if (!b || !b.ok) { $('#sheet-body').innerHTML = '<div style="padding:26px 16px;text-align:center;color:var(--ink2)">Couldn’t load the bill. Please try again.</div>'; $('#sheet-foot').innerHTML = ''; return; }
+    if (b.empty) { $('#sheet-body').innerHTML = '<div style="padding:26px 16px 30px;text-align:center"><div style="font-size:34px">🧾</div><div style="margin-top:8px;font-weight:700;font-size:16px">No running bill yet</div><div style="color:var(--ink2);margin-top:4px">Place an order and it will show up here.</div></div>'; $('#sheet-foot').innerHTML = ''; return; }
+    const rows = b.items.map(it => '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--hair)"><span style="flex:1;min-width:0">' + escH(it.item_name) + (it.qty > 1 ? ' <span style="color:var(--ink2)">× ' + it.qty + '</span>' : '') + '</span><span style="font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap">' + money(it.amount) + '</span></div>').join('');
     $('#sheet-body').innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><b style="font-size:17px">Your bill</b><span style="color:var(--ink2);font-size:13px">' + escH(b.table) + '</span></div>' +
+      '<div style="padding:4px 18px 2px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 10px"><b style="font-size:18px">Your bill</b><span style="color:var(--ink2);font-size:13px">' + escH(b.table) + '</span></div>' +
       rows +
-      '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:17px"><b>Total</b><b style="color:var(--brand)">' + money(b.total) + '</b></div>' +
-      '<div style="color:var(--ink2);font-size:12px;margin-top:8px">Pay with any UPI app below. Staff will confirm your payment.</div>';
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:13px"><b style="font-size:17px">Total</b><b style="font-size:20px;color:var(--brand)">' + money(b.total) + '</b></div>' +
+      '<div style="color:var(--ink2);font-size:12.5px;margin-top:10px;line-height:1.45">Pay with any UPI app below. Staff will confirm your payment.</div>' +
+      '</div>';
     if (b.upi_id) {
       const q = 'pa=' + encodeURIComponent(b.upi_id) + '&am=' + Number(b.total || 0).toFixed(2) + '&cu=INR&pn=' + encodeURIComponent(b.shop_name || 'Shop') + '&tn=' + encodeURIComponent('Bill ' + (b.bill_no || ''));
-      const bs = 'display:block;text-align:center;padding:13px;border-radius:12px;margin-top:9px;font-weight:700;text-decoration:none;';
+      const bs = 'display:block;width:100%;box-sizing:border-box;text-align:center;padding:14px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;';
       $('#sheet-foot').innerHTML =
+        '<div style="width:100%;display:flex;flex-direction:column;gap:10px">' +
         '<a style="' + bs + 'background:#5F259F;color:#fff" href="phonepe://pay?' + q + '">Pay by PhonePe</a>' +
         '<a style="' + bs + 'background:#2D7FF9;color:#fff" href="tez://upi/pay?' + q + '">Pay by Google Pay</a>' +
         '<a style="' + bs + 'background:#012B72;color:#fff" href="paytmmp://pay?' + q + '">Pay by Paytm</a>' +
-        '<a style="' + bs + 'background:#fff;color:#111;border:1.5px solid #ddd" href="upi://pay?' + q + '">Pay by any UPI app</a>';
+        '<a style="' + bs + 'background:#fff;color:#111;border:1.5px solid var(--hair)" href="upi://pay?' + q + '">Pay by any UPI app</a>' +
+        '</div>';
     } else {
-      $('#sheet-foot').innerHTML = '<div style="color:var(--ink2);font-size:13px;text-align:center;padding:6px">Please pay at the counter.</div>';
+      $('#sheet-foot').innerHTML = '<div style="width:100%;color:var(--ink2);font-size:13px;text-align:center;padding:4px">Please pay at the counter.</div>';
     }
   }
   window.openBill = openBill;
