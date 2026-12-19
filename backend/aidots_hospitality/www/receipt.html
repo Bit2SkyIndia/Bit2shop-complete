@@ -5,34 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Receipt{% if data %} · {{ data.shop_name }}{% endif %}</title>
 <style>
-  :root { --ink:#1f2328; --muted:#6b7280; --line:#e6e3dd; --green:#0f7a46; --greenbg:#e7f5ed; --clay:#b4532a; }
+  :root { --ink:#1f2328; --muted:#6b7280; --faint:#9aa0a6; --line:#e9e6e0; --green:#0f7a46; --greenbg:#e7f5ed; --clay:#b4532a; --phonepe:#5f259f; --gpay:#1a73e8; --paytm:#012970; }
   * { box-sizing: border-box; }
   body { margin:0; background:#f3f1ec; color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
   .wrap { max-width:420px; margin:0 auto; padding:16px 12px 40px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
-  .head { text-align:center; padding:18px 18px 12px; border-bottom:1px dashed var(--line); }
-  .shop { font-size:20px; font-weight:700; margin:0; }
-  .sub { font-size:12.5px; color:var(--muted); margin:3px 0 0; line-height:1.5; }
-  .paid { display:inline-block; margin-top:10px; background:var(--greenbg); color:var(--green); font-size:12px; font-weight:600; padding:4px 12px; border-radius:999px; }
-  .meta { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); padding:10px 18px; border-bottom:1px solid var(--line); }
-  .body { padding:12px 18px; }
-  .row { display:flex; justify-content:space-between; gap:10px; font-size:14px; padding:6px 0; }
-  .row .nm { flex:1; }
-  .row .q { color:var(--muted); font-size:12.5px; }
-  .tot { border-top:1px dashed var(--line); margin-top:8px; padding-top:10px; }
-  .tot .row { padding:3px 0; color:var(--muted); font-size:13px; }
-  .grand { font-size:18px; font-weight:700; color:var(--ink); padding-top:8px; }
-  .pay { font-size:12.5px; color:var(--muted); padding:0 18px 14px; }
-  .actions { padding:4px 12px 0; display:flex; flex-direction:column; gap:10px; }
-  .btn { display:block; width:100%; text-align:center; text-decoration:none; font-size:15px; font-weight:600; padding:13px; border-radius:12px; border:none; cursor:pointer; }
-  .btn-dl { background:var(--clay); color:#fff; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+  .head { text-align:center; padding:20px 20px 14px; border-bottom:1px dashed var(--line); }
+  .shop { font-size:20px; font-weight:700; margin:0; letter-spacing:-.2px; }
+  .sub { font-size:12.5px; color:var(--muted); margin:4px 0 0; line-height:1.5; }
+  .paid { display:inline-block; margin-top:12px; background:var(--greenbg); color:var(--green); font-size:12px; font-weight:600; padding:4px 12px; border-radius:999px; }
+  .meta { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); padding:11px 20px; border-bottom:1px solid var(--line); }
+  .meta b { color:var(--ink); font-weight:600; }
+  .body { padding:14px 20px 4px; }
+  .item { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:7px 0; font-size:14px; align-items:baseline; }
+  .item + .item { border-top:1px solid #f4f2ee; }
+  .item .nm { font-weight:500; line-height:1.35; }
+  .item .qty { display:block; font-size:12px; color:var(--faint); margin-top:2px; }
+  .item .amt { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .sums { border-top:1px dashed var(--line); margin-top:10px; padding-top:12px; }
+  .sumrow { display:flex; justify-content:space-between; padding:4px 0; font-size:13px; color:var(--muted); }
+  .sumrow span:last-child { font-variant-numeric:tabular-nums; }
+  .grand { display:flex; justify-content:space-between; align-items:baseline; margin-top:8px; padding-top:12px; border-top:1px solid var(--line); font-size:18px; font-weight:700; color:var(--ink); }
+  .grand span:last-child { font-variant-numeric:tabular-nums; }
+  .paidby { font-size:12.5px; color:var(--muted); padding:0 20px 16px; text-align:center; }
+  .section-t { font-size:13px; font-weight:600; color:var(--muted); text-align:center; margin:0 0 4px; }
+  .due { font-size:14px; font-weight:600; color:var(--clay); text-align:center; margin:0 0 12px; }
+  .actions { padding:16px 12px 0; display:flex; flex-direction:column; gap:10px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; text-align:center; text-decoration:none; font-size:15px; font-weight:600; padding:13px; border-radius:12px; border:none; cursor:pointer; color:#fff; }
+  .btn .ic { width:18px; height:18px; display:inline-block; }
+  .btn-phonepe { background:var(--phonepe); }
+  .btn-gpay { background:var(--gpay); }
+  .btn-paytm { background:var(--paytm); }
+  .btn-upi { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .btn-dl { background:var(--clay); }
   .btn-rev { background:#fff; color:var(--ink); border:1px solid var(--line); }
-  .foot { text-align:center; font-size:11.5px; color:var(--muted); margin-top:16px; line-height:1.6; }
+  .foot { text-align:center; font-size:11.5px; color:var(--muted); margin-top:18px; line-height:1.6; }
   .err { text-align:center; padding:48px 20px; color:var(--muted); font-size:15px; }
   @media print {
     body { background:#fff; }
     .actions, .foot { display:none; }
-    .card { border:none; }
+    .card { border:none; box-shadow:none; }
   }
 </style>
 </head>
@@ -45,37 +57,52 @@
     <div class="head">
       <p class="shop">{{ data.shop_name }}</p>
       {% if data.address %}<p class="sub">{{ data.address }}</p>{% endif %}
+      {% if data.phone or data.gstin %}
       <p class="sub">
         {% if data.phone %}{{ data.phone }}{% endif %}
         {% if data.gstin %}{% if data.phone %} · {% endif %}GSTIN {{ data.gstin }}{% endif %}
       </p>
-      {% if data.paid %}<span class="paid">Paid{% if data.payments %} · {{ data.payments[0].mode }}{% endif %}</span>{% endif %}
+      {% endif %}
+      {% if data.paid %}<span class="paid">✓ Paid{% if data.payments %} · {{ data.payments[0].mode }}{% endif %}</span>{% endif %}
     </div>
     <div class="meta">
-      <span>Bill #{{ data.bill_no }}</span>
+      <span>Bill <b>#{{ data.bill_no }}</b></span>
       <span>{{ data.date }}{% if data.time %} · {{ data.time }}{% endif %}</span>
     </div>
     <div class="body">
       {% for it in data['items'] %}
-      <div class="row">
-        <span class="nm">{{ it.item_name }} <span class="q">× {{ it.qty|int }}</span></span>
-        <span>₹{{ "%.2f"|format(it.amount) }}</span>
+      <div class="item">
+        <span class="nm">{{ it.item_name }}<span class="qty">{{ it.qty|int }} × ₹{{ "%.2f"|format(it.rate) }}</span></span>
+        <span class="amt">₹{{ "%.2f"|format(it.amount) }}</span>
       </div>
       {% endfor %}
-      <div class="tot">
-        {% if data.discount and data.discount > 0 %}<div class="row"><span>Discount</span><span>-₹{{ "%.2f"|format(data.discount) }}</span></div>{% endif %}
-        {% for t in data.taxes %}<div class="row"><span>{{ t.description }}</span><span>₹{{ "%.2f"|format(t.amount) }}</span></div>{% endfor %}
-        <div class="row grand"><span>Total</span><span>₹{{ "%.2f"|format(data.grand_total) }}</span></div>
+      <div class="sums">
+        {% if data.discount and data.discount > 0 %}<div class="sumrow"><span>Discount</span><span>−₹{{ "%.2f"|format(data.discount) }}</span></div>{% endif %}
+        {% for t in data.taxes %}<div class="sumrow"><span>{{ t.description }}</span><span>₹{{ "%.2f"|format(t.amount) }}</span></div>{% endfor %}
+        <div class="grand"><span>Total</span><span>₹{{ "%.2f"|format(data.grand_total) }}</span></div>
       </div>
     </div>
-    {% if data.payments %}<div class="pay">Paid by {{ data.payments[0].mode }}</div>{% endif %}
+    {% if data.paid and data.payments %}<div class="paidby">Paid by {{ data.payments[0].mode }}</div>{% endif %}
   </div>
 
+  {% if not data.paid and data.upi_id %}
+  {% set q = "pa=" ~ data.upi_id|urlencode ~ "&am=" ~ "%.2f"|format(data.grand_total) ~ "&cu=INR&pn=" ~ data.shop_name|urlencode ~ "&tn=" ~ ("Bill " ~ data.bill_no)|urlencode %}
+  <div class="actions">
+    <p class="section-t">Pay this bill</p>
+    <p class="due">Amount due: ₹{{ "%.2f"|format(data.grand_total) }}</p>
+    <a class="btn btn-phonepe" href="phonepe://pay?{{ q }}">Pay by PhonePe</a>
+    <a class="btn btn-gpay" href="tez://upi/pay?{{ q }}">Pay by Google Pay</a>
+    <a class="btn btn-paytm" href="paytmmp://pay?{{ q }}">Pay by Paytm</a>
+    <a class="btn btn-upi" href="upi://pay?{{ q }}">Pay by any UPI app</a>
+  </div>
+  <p class="foot">Tap a button to open the app with the amount prefilled.<br>Keep this link to open the receipt again anytime.</p>
+  {% else %}
   <div class="actions">
     <button class="btn btn-dl" onclick="window.print()">Download / Save receipt</button>
     {% if data.google_review_url %}<a class="btn btn-rev" href="{{ data.google_review_url }}" target="_blank" rel="noopener">Rate us on Google</a>{% endif %}
   </div>
   <p class="foot">Thank you! This is your digital receipt.<br>Keep this link to open it again anytime.</p>
+  {% endif %}
 {% endif %}
 </div>
 </body>
