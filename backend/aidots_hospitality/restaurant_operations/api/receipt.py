@@ -83,7 +83,7 @@ def get_receipt_payload(token):
     if rest:
         shop = frappe.db.get_value(
             "Restaurant", rest,
-            ["restaurant_name", "address_line_1", "phone", "gstin", "tax_id",
+            ["address_line_1", "phone", "gstin", "tax_id",
              "custom_google_review_url"],
             as_dict=True) or {}
 
@@ -92,7 +92,7 @@ def get_receipt_payload(token):
         "bill_no": inv.name,
         "date": str(inv.posting_date),
         "time": posting_time[:5] if posting_time else "",
-        "shop_name": shop.get("restaurant_name") or rest or "",
+        "shop_name": rest or "",
         "address": shop.get("address_line_1") or "",
         "phone": shop.get("phone") or "",
         "gstin": shop.get("gstin") or shop.get("tax_id") or "",
