@@ -24,6 +24,7 @@ def allow_table_split():
 def set_allow_table_split(on=1):
     val = "1" if str(on).strip().lower() in ("1", "true", "yes", "on") else "0"
     frappe.db.set_default("pos_allow_table_split", val)
+    frappe.db.commit()
     return {"enabled": val == "1"}
 
 
